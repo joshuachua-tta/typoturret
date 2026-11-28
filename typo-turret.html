@@ -1,0 +1,804 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Typo Turret</title>
+<style>
+html,body{margin:0;height:100%;background:#0d0f1a;overflow:hidden}
+body{display:flex;align-items:center;justify-content:center}
+canvas{display:block;image-rendering:pixelated;cursor:crosshair;outline:none}
+</style>
+</head><body><canvas id="c" tabindex="0"></canvas>
+<script>
+'use strict';
+/* =====================================================================
+   TYPO TURRET  -  an original isometric typing tower-defense game.
+   Single offline HTML file. Pixel art at 640x360, all art and audio
+   are generated in code. No external files.
+
+   A little turret guards Precinct 26 from a gang of sneaky burglars.
+   Words fall from the sky: type them to upgrade the turrets. Longer
+   words give better upgrades. Burglars get tougher and more numerous
+   the longer you hold out. Click the big pink heart 10 times for +1 HP.
+   ===================================================================== */
+const WORDLIST=`
+bark bell bike bird boat book bowl cake card cave chef clay coat corn crab desk dice dish door drum duck farm fish flag frog game gate gift goat gold harp hero hill home hook jump kite king lake lamp leaf lion lock moon nest note park pear pond rain ring road rock roof rope sail sand seal ship shoe silk snow sock star swan tent toad tree tune vase wave wind wing wolf yarn zoom fork glue lime milk mint nose palm pink plum pool rose soap sofa soup step tank taxi team time tray wall wish yolk bear bolt cart city coin cube deer dove film fire foam fort hand jazz jeep kiwi lens mask mail mole mule navy oven page path plan quiz race safe skip sled slow town toys turn vest
+apple badge beach brave candy chase cloud crown dance eagle flame ghost grape happy horse jelly juice lemon light magic mango night ocean party piano pizza plant quick radio river robot sheep siren smile snake space spoon storm sugar tiger toast tower train truck water whale world zebra alarm clock alert board brick chalk cheer hello lucky fence money acorn alien angel apron arrow bacon bagel bench berry blank blaze bloom boots bread brush cabin camel cargo chair chess chick chime cider cliff coral couch crane crumb daisy diner dough dream drill earth fairy feast field flute frost fudge giant glove grain grass gravy honey house igloo jewel kayak koala laser latch llama lunch maple medal melon mouse music noble north opera otter paint panda paper peach pearl penny petal photo pilot plaza plume pouch quilt raven robin roost salad scarf scout shark shelf shell shirt skate skunk sleep slide smoke snack solar spark spice spray squid stamp steam stick stone straw sweet table teeth thumb torch trail trunk tulip uncle unity valve video vivid wagon wheat wheel windy yacht yeast youth zesty comet
+animal banana basket bridge butter camera candle carrot castle cheese circle coffee cookie dragon engine forest garden guitar hammer island jacket jungle kitten ladder marble meteor monkey number orange parrot pencil pepper planet pocket puzzle rabbit rocket saddle silver spider summer ticket tomato turtle wallet window winter wizard yellow police patrol arrest school helmet pillow bucket anchor arcade bakery ballet barrel beacon beaver bottle branch breeze bubble button cactus canyon carpet cereal cherry chorus cinema clover cobweb copper cotton crayon donkey eraser falcon family flower fossil friend gadget galaxy goblin gopher grapes hamper harbor hiking hoodie hornet insect jigsaw kettle lagoon laptop lizard locket magnet meadow mitten muffin museum napkin nugget oyster paddle parade pebble pickle pirate poodle potato puppet quiver radish raisin ribbon salmon sandal shovel singer sledge sponge spring squash statue sticky sunset tablet teapot temple thread toucan trophy tunnel turkey velvet violin voyage walrus waffle weasel wigwam zipper badger bamboo beetle blouse alcove baobab tuxedo
+balloon battery bicycle blanket cabinet captain chicken compass cupcake diamond dolphin evening fantasy feather firefly glacier gravity harvest jackpot kingdom lantern library lobster mailbox mammoth monster morning mystery octopus officer painter pancake panther penguin printer pumpkin pyramid rainbow scooter sheriff spinach station thunder tornado trumpet volcano whistle unicorn uniform justice giraffe weekend iceberg pretzel sweater acrobat airport almanac anthill avocado bandana banquet barbell bathtub biscuit blossom bonfire bracket brownie buffalo bulldog cabbage caramel cartoon catfish ceiling century charger cheetah chimney circuit coconut collect comical concert cottage cowboys crystal curtain cushion custard dentist doorway drawing earring eclipse emerald explore factory fiction fishing fortune freedom gallery garbage gazelle general glasses granola habitat hammock hatchet heaters heroine highway hilltop history holiday hopping journey jukebox kitchen ketchup lettuce lullaby machine mansion meerkat minivan mixture mustard napkins nursery oatmeal orchard ostrich outdoor package palette parsley partner peacock pelican perfume picture pilgrim plumber popcorn postman pottery pudding quarter raccoon rooster sailing sardine satchel sausage seagull shelter sidecar silence skating slipper snorkel soldier speaker sponges stadium stapler steamer sunrise surgeon teacher tractor trapeze trolley village vitamin walnuts warrior weather wetsuit wildcat bellhop icicles
+aircraft airplane alphabet asteroid backpack baseball birthday blizzard building calendar champion chipmunk computer daughter dinosaur elephant envelope festival flamingo football fountain hedgehog homework hospital keyboard kangaroo mountain mushroom notebook painting platform question sandwich scorpion sergeant shoelace skeleton snowball sunlight treasure triangle umbrella vacation evidence suspects handcuff detector password lemonade princess backyard clarinet greeting magician reindeer airfield aquarium armchair artistic bagpipes ballroom bathroom bedframe bluebird bookcase boundary bracelet broccoli bulletin cardigan cartoons cheerful chestnut children climbing coloring colorful compound cookbook costumes cucumber cupboard daydream delivery doorbell doughnut downtown dragster dreamers driveway dumpling eggplant electric engineer escalate exercise eyesight fabulous fearless fireball flagpole flashing footstep forecast freezing frosting gardener glowworm goldfish grateful guardian gumdrops haystack headband heritage highland honeybee horrible icebergs innocent jamboree kickball kindness landmark leopards lollipop magnetic magazine marathon meatball medicine midnight minecart moonbeam mosquito necklace neighbor nightcap ointment pancakes paradise patience peaceful pinwheel planting playtime plumbing popsicle porridge postcard practice pressure puppetry railroad raincoat rosemary sailboat sapphire scramble seashell shipyard sidewalk slippers snowfall software spinning squirrel stairway starfish stickers surprise tapestry teaspoon terrapin thinking thousand toboggan toolshed tortoise tracking tropical trousers vineyard volcanos wardrobe waterbed whiskers wildlife woodland yearbook emeralds friendly macaroni pumpkins redwoods rosebuds signpost confetti lamppost absolute abundant academic accident accurate activity actually addition adorable advanced aerobics agreeing airborne airliner alliance allowing although altitude ambition analysis ancestor anteater anything anywhere apparent appetite applause approach approval arranged artifact athletic attached attitude audience bacteria balanced ballpark bandages barbecue baritone barnyard bathrobe bedrooms beginner believer birdbath birdcage birdseed blankets blessing blossoms boarding bookmark bookworm boulders bouncing boutique brackets brightly brochure brownies bubbling bulldogs bullfrog bungalow business cabinets campsite capsules captains cardinal carefree carnival carousel category cauldron ceremony charcoal checkers chemical cinnamon circular citizens clapping classify climbers clothing coatrack cockatoo coconuts colonies complete concrete continue contrast corridor cottages counting crackers creative creature crossing crumpets cupcakes customer cyclones daffodil dazzling decision decorate defender delicate designer desserts diameter diplomat directly disguise distance dividend division doghouse dolphins doorstep dormouse doubling drawings dressing drumbeat duckling earmuffs eastward eclipses educated eighteen election elegance elevator emphasis employee enormous entrance equation equipped evenings everyone everyday exciting explorer external eyebrows facility faithful familiar farmland fastball favorite feathers february finished fireside firewood fishbone flapjack flexible floating flounder flurries folklore forehead forklift fourteen fraction freckles freezers freshman frontier fruitful funniest galaxies gardenia gathered generous genetics geometry gigantic giraffes glaciers glorious goalpost goodness gracious graduate graphite greenery gumballs gymnasts habitats haircuts hallways handball handbook handmade handsome happiest hardware harmless harvests headline heavenly helpless highways hilltops honestly honeydew horizons humanity hydrogen identify ignition imagined increase indicate infinite informal insights inspired instinct interest internet inventor islander jetliner joyfully jumpsuit junkyard keepsake kindling knitting knuckles ladybugs language lanterns laughing lavender learning leftover lifeboat lifetime likewise lipstick listener literacy location longhorn lunchbox luminous mainland majestic mandolin maneuver marigold mariners matching material mealtime measured mechanic meditate mermaids messages metallic midfield milkweed minerals mischief moisture molecule momentum monarchs monorail moonrise movement multiply muscular musician narrator national navigate negative nickname nineteen nonsense noontime nowadays numerous nutrient obstacle occasion offshore omelette opposite optimism orbiting orchards ordinary organize original outdoors outfield overcoat overflow overhead overseas pamphlet panorama parakeet parallel parasail parmesan passport pastries pathways pedaling pelicans periodic petition physical pinpoint pitching pizzeria plankton pleasant pleasure plumbers pointing politely portable portrait position positive possible powerful precious presents preserve pretzels previous printing priority problems producer progress projects properly prospect protects province purchase quantity quarters quilting quotient raccoons rainbows rainfall rattling reaction readable received recorder recovery recycled relaxing remember reminder repeated reporter republic research resource response restless retrieve rewarded rhythmic ringside roadside roadways rocketry rooftops rotation sawhorse scenario schedule scholars scissors seafloor seagulls seasonal seashore seatbelt security sentence sequence serenade settings shamrock sheepdog shepherd shipment shoulder showcase sideways simplify singsong skillful skylight sledding slippery smallest smoothie snapshot snorkels snowbank snowdrop snowshoe softball solution somebody songbird sorcerer southern souvenir sparkler speaking specific spectrum speedway spelling spirited splendid sprinkle squadron stallion standard starship starting straight strategy strength stuffing suitcase sunbeams sunshine supplies surfaces swimming swinging sympathy tadpoles tailgate talented teammate teamwork teardrop teenager telegram terrific textbook thankful theories thirteen thriving thursday ticklish timeline together tomorrow toddlers tolerant tortilla tractors training transfer traveler treasury trillion triplets triumphs trombone trumpets tumbling turbines turnover tutoring twilight ultimate unafraid uncommon underdog unicorns uniforms universe unlocked upstairs vanguard velocity vertical vigilant villages visitors vitamins volcanic vocalist waitress walkways wanderer watering weekdays weighing welcomed westward whatever whenever wildfire windmill windsock wireless wishbone wondrous woodwind workshop wrestler yourself zeppelin zucchini
+adventure alligator astronaut beautiful blueberry boomerang butterfly calculate carnivore celebrate chocolate crocodile delicious detective dangerous direction discovery education emergency excellent fireworks fortunate gardening generator hamburger important invisible jellyfish lightning microwave moonlight newspaper nightmare orchestra parachute passenger pineapple pollution president professor quicksand raspberry saxophone scientist spaceship spaghetti squirrels stopwatch submarine telescope tightrope vegetable waterfall whirlwind wonderful footprint dragonfly armadillo treehouse blueprint clipboard graveyard sunflower aardvarks afternoon airplanes ambulance apartment architect arrowhead astronomy avalanche backstage badminton ballerina bandstand blackbird blindfold bookshelf bookstore bulldozer campfires candlelit carpenter cartwheel cellphone champions chameleon checkered cherished chopstick clockwork clubhouse coastline cornfield courtyard crossword cupboards dandelion dashboard deckchair dumplings earphones elephants elevators engineers enjoyable envelopes evergreen exploring fairytale farmhouse ferryboat fireplace fisherman flagstone flowerpot footsteps forgotten fragrance gearshift gemstones gentleman gladiator goldsmith goodnight grapevine guitarist gymnastic hairbrush halloween handshake harmonica headlight heartbeat hedgehogs hopscotch horseshoe hurricane invention jellybean kangaroos kickstand landscape lemonades lifeguard limestone lionheart lunchtime magnifier mailboxes marigolds marmalade meatballs melodious milkshake mousetrap nectarine nightfall nutshells octopuses orangutan ornaments ownership pantomime paperclip partridge passports patchwork pinecones playhouse plaything porcupine postcards quarterly raincoats rearrange riverbank sailboats scarecrow schoolbag seahorses shoreline snowballs snowflake snowstorm spaceport spotlight stairwell starlight sunscreen surfboard swordfish tangerine teaspoons tiptoeing toothpick tradition trombones underpass vanishing wallpaper waterfowl waterpark windchime windmills workbench xylophone yesterday zookeeper bubblegum coffeepot cranberry driftwood eavesdrop enchanted fantastic fishbowls frostbite heliports hourglass midsummer pepperoni seashells countdown postmarks treasurer dinosaurs abundance accompany accordion acrobatic adoration advantage aerospace affection agreement alertness allowance alongside amazement amphibian announced anteaters arguments arrowroot artichoke assistant athletics attention authentic available awareness backboard backfield backpacks bacterium ballpoint bandwagon barbecues barricade baseballs basements basketful batteries beachball beanstalk bedspread beekeeper beginners beginning bicycling bilingual billboard binocular birdhouse birthdays blizzards bluebells bluegrass boardwalk bobsleigh bodyguard bookmarks bookworms bracelets breakfast breakdown brilliant broadcast brotherly buckwheat bulletins bumblebee buttercup cafeteria calendars camcorder captivate caretaker carnation carnivals carousels carpentry cartridge casserole catalogue cathedral celebrity certainly challenge character chemistry chickpeas childhood chipmunks christmas chuckling classical classmate classroom clockwise cockatoos colleague collector comedians comforter commander community companion conductor confident constable continent cornbread cornflake correctly countless courtroom coworkers crabapple crackling craftsman crossroad curiosity currently custodian dalmatian daredevil daughters decorator dedicated defenders delighted dependent designers determine developed different difficult disappear dishcloth dispenser distances diversity dodgeball doorknobs doughnuts drawbacks dreamland driveways drumstick dumbbells eagerness earthling earthworm easygoing eggshells elaborate elevation encourage endurance energetic entertain equations equipment estimated everybody evidently exclaimed excursion exhausted expensive explained extremely fairyland fantasies featuring festivals fieldwork fireflies firehouse firelight fishhooks fishermen fisheries flagpoles flashcard flashback flowerbed fluttered footballs footpaths forecasts foresight forgiving formation fortnight framework freestyle frequency freshness fruitcake furniture galloping gardeners gathering generally gentlemen geography glamorous goldfinch gradually graduated grassland gratitude greetings groceries guacamole guidebook hailstorm hairstyle handiwork handlebar happiness harmonies harvested headlines headphone healthful heartfelt hedgerows hexagonal hibernate hilarious hillsides homestead honeycomb horseback hospitals household housework hydrangea imaginary incentive including increased incubator indicator influence ingenious inspector instantly insurance intention interview inventory jitterbug jumpstart keepsakes kilometer knowledge labyrinth ladybirds languages leftovers lifeboats lifestyle lightbulb limelight lollipops longitude lovebirds lowercase lunchroom macaroons magically magnetism magnitude mainframe makeshift marathons marketing marshland meanwhile meteorite microchip milestone millipede minstrels miniature moonstone mountains movements multitude musicians narration naturally navigator necessary neighbors nightgown ninetieth nocturnal notebooks nourished nutrition obedience observant obstacles octagonal operation opponents organized organizer ourselves outspoken overboard overnight overjoyed packaging paintball paintings paperback paperwork paragraph parakeets paramedic parenting partially particles patiently patriotic peaceable peninsula pentagons perfectly performer periscope persimmon photocopy physician piggyback pinstripe placemats planetary plantains playmates pleasures plentiful pocketful policeman policemen pollinate porcelain portraits powerboat practical precision preschool primarily principal priceless privilege procedure processor promenade prospects protector prototype provinces punctuate racehorse racetrack radiation railroads rainstorm recipient recognize recording rectangle recycling reference reflector refreshed regularly rehearsal relatives remaining reporters residence resilient resources retriever riverboat roadblock roommates sagebrush sandpaper sandstone satellite saucepans scorpions scrapbook sculpture seafaring secretary sentences sentiment separated september sharpener shipwreck shoelaces shortstop signature simulator skeletons skyrocket sleepover slingshot smoothies snowboard snowdrift snowplows softballs something sometimes somewhere songbirds sophomore sparklers spearmint spectator spellbook spiderweb sprinkler stability stagehand staircase stairways starboard stargazer statement steadfast steamboat stockings storeroom storybook streetcar strongest sugarcane summaries supporter surprised sweetcorn swimsuits syllables teammates technique telegraph telephone temporary tentacles terrarium thesaurus threshold thumbnail thumbtack timetable toadstool toothache traveling treadmill treasured treasures triangles tricycles trumpeter turquoise turntable tutorials umbrellas uncertain underline universal unlimited uplifting vacations vacuuming valentine valuables variables ventilate vibration victories videotape vineyards violinist visionary volunteer waistcoat wanderers wardrobes warehouse washcloth watermark watershed waterways weathered wednesday whichever whirlpool whispered whistling wholesome willpower windstorm windswept woodlands workhorse workplace worksheet wristband yardstick youngster zigzagged
+basketball blackboard microscope motorcycle playground strawberry dictionary watermelon helicopter skateboard incredible lighthouse friendship generation television photograph instrument volleyball trampoline toothbrush chimpanzee laboratory cheesecake crossroads earthquake underwater peppermint sunglasses surprising suspicious binoculars flashlight patrolling spacecraft sandcastle tremendous restaurant vocabulary substitute detectives everywhere adventures sweatshirt woodpecker applesauce camouflage dishwasher hammerhead tablespoon afterglows ambassador antarctica aquamarine astronomer bedclothes birthplace blackberry bookseller boomerangs butterball buttermilk campaigner candlewick cantaloupe cappuccino carpenters celebrated chessboard chocolates classmates cloudburst collection colorfully compliment cornflakes courageous crocodiles dandelions decorating downstream drawbridge elementary equestrian everything excitement expedition fairground fingernail flamingoes footprints friendlier gingersnap goalkeeper grapefruit greenhouse harmonicas headphones heartbeats highlander homecoming horseshoes houseboats icebreaker iguanodons innovation inspection instructor jackrabbit jellybeans kickboxing kilometers lumberjack magnifying manuscript marshlands mechanical microphone millennium motorboats newscaster nightlight noteworthy nutcracker obligation paperbacks paramedics passageway peacefully pianissimo pickpocket pinstriped playwright pocketbook postmaster powerhouse pretending prospector rainforest reflection remarkable rhinoceros roadrunner scoreboard scrapbooks shipwrecks silhouette skyscraper snowflakes soundtrack springtime starfishes stepladder storehouse sweetheart tambourine thumbnails timekeeper toothpaste tournament treehouses typewriter underneath university vegetables vegetarian waterfalls wheelchair windshield wristwatch woodworker yesterdays zookeepers accordions acrobatics adventurer afternoons conductors dinnertime embroidery historians invitation orangutans passengers submarines tangerines technician undercover whitewater bodyguards chocolatey gymnastics
+grasshopper caterpillar firefighter fingerprint gingerbread marshmallow wheelbarrow thunderbolt imagination electricity temperature photography investigate adventurous butterflies mathematics magnificent programming quarterback observatory celebration communicate countryside environment grandparent hummingbird independent information interesting opportunity participate performance personality skyscrapers spectacular thermometer underground watermelons imaginative clothesline firecracker handwriting mountainous quicksilver rattlesnake supermarket weathervane aftershocks applesauces backpackers bloodhounds bodybuilder boysenberry candlestick catastrophe cauliflower centerpiece cheerleader chocolatier citizenship clarinetist cleanliness competition comfortable cornerstone crackerjack crocodilian daydreaming deliciously description dishwashers earthenware encouraging engineering exploration fascinating floodlights forevermore frightening glassblower grandfather grandmother greenhouses highlighter horseradish hospitality housekeeper illustrator inspiration instruments leaderboard lightweight lumberjacks marketplace masterpiece meteorology microscopes millionaire moonflowers motorcycles mountaintop necessarily needlepoint nightingale outstanding parachutist parentheses peppermints photographs playwrights pomegranate possibility preparation pterodactyl punctuation questioning reflections refreshment rollerblade salamanders sandcastles scholarship scoreboards screwdriver seventeenth shipbuilder sightseeing silversmith snowboarder speedometer spreadsheet stegosaurus storyteller superheroes swordfishes tambourines toothpastes trampolines transparent volunteered woodworking xylophonist achievement adventurers advertising agriculture ambassadors anniversary appreciated archaeology astronomers backstrokes brainstorms certificate chimpanzees communities competitors convenience cooperation decorations differences discoveries entertained exceptional experiences experiments fascination flashlights fortunately generations illustrated immediately instructors kindhearted lightheaded mischievous multiplying peacekeeper playgrounds remembrance secretaries sweatshirts tournaments translation undoubtedly vegetarians woodpeckers
+thunderstorm encyclopedia kindergarten neighborhood refrigerator strawberries championship construction breakthrough extinguisher fingerprints grasshoppers investigator laboratories intelligence mathematical multicolored observations organization photographer presentation professional skateboarder storytelling surveillance temperatures thanksgiving transmission unbelievable achievements appreciation civilization congratulate electrifying headquarters instructions marshmallows caterpillars dictionaries butterscotch pumpernickel announcement checkerboard globetrotter kaleidoscope paintbrushes shuffleboard wristwatches accomplished alphabetical athletically breathtaking broadcasting candlelights celebrations conservation consequences crocodilians demonstrator explorations firefighters friendliness geographical gingerbreads grandparents handkerchief hippopotamus hummingbirds imaginations independence inspirations introduction motorcyclist nevertheless occasionally orchestrated paleontology particularly performances preparations quarterbacks recognizable relationship respectfully satisfaction snowboarders sportscaster storytellers subscription successfully surroundings technologies thermometers thunderclaps toothbrushes transforming transparency universities weathervanes wheelbarrows
+extraordinary communication entertainment investigation international environmental understanding unforgettable consideration revolutionary compatibility encyclopedias mathematician neighborhoods refrigerators thunderstorms kindergartens championships constellation determination documentation photographers presentations organizations possibilities extinguishers unpredictable comprehension concentration sophisticated architectural complimentary demonstration establishment opportunities circumference sportsmanship refrigeration interrogation rollercoaster distinguished meteorologist questionnaire stegosauruses accommodation approximately automatically circumstances collaboration communicating compassionate complications comprehensive confectionery conscientious conversations craftsmanship demonstrating developmental disappearance embarrassment encouragement exceptionally experimenting grandchildren granddaughter illustrations imaginatively improvisation inconvenience independently individuality informational inspirational instructional intelligently invertebrates kaleidoscopes knowledgeable manufacturing miscellaneous observational participation personalities philosophical photographing precipitation pronunciation relationships schoolteacher skateboarding spontaneously superstitious technological thunderstruck transatlantic uncomfortable unfortunately veterinarians weightlifting visualization decomposition approximation carbohydrates chrysanthemum cybersecurity dermatologist globetrotters hieroglyphics investigators motorcyclists multicultural parliamentary perpendicular quadrilateral semiconductor supercomputer temperamental unconditional biotechnology choreographer constructions contributions documentaries entrepreneurs manufacturers kaleidoscopic configuration electromagnet inexhaustible inexpensively irreplaceable magnificently mischievously spectacularly weightlifters skateboarders
+transportation responsibility constellations multiplication interpretation photosynthesis thermodynamics superintendent representative understandable accommodations administration archaeological classification communications concentrations considerations correspondence disappointment investigations kindergartener infrastructure mathematicians revolutionized unquestionable establishments demonstrations simultaneously parallelograms experimentally hypothetically thoughtfulness microorganisms wholeheartedly indestructible accountability scientifically hippopotamuses mountaineering paleontologist sustainability satisfactorily simplification electronically acknowledgment characteristic circumnavigate collaborations comprehensible constructively conversational disappearances embarrassingly granddaughters impressionable improvisations inconveniences intellectually interplanetary meteorological meteorologists microbiologist oceanographers overwhelmingly pharmaceutical pronunciations questionnaires recommendation reconstruction rehabilitation representation schoolteachers sophistication supercomputers transformation uncontrollable understatement chrysanthemums choreographers quadrilaterals semiconductors circumstantial groundbreaking neighborliness photosynthetic predictability proportionally quintessential rollercoasters subconsciously unquestionably whippersnapper absentmindedly astrophysicist anthropologist archaeologists geographically mathematically unsurprisingly electromagnets unconventional unenthusiastic unrecognizable breathtakingly weightlessness heartwarmingly oversimplified
+accomplishments characteristics congratulations electromagnetic experimentation extraordinarily internationally representatives superintendents interpretations recommendations unconditionally professionalism straightforward troubleshooting disappointments kindergarteners acknowledgement cinematographer electrification superconductors interchangeable unsportsmanlike microprocessors authoritatively trustworthiness notwithstanding inconspicuously extracurricular architecturally conservationist environmentally instrumentalist paleontologists psychologically unintentionally entrepreneurial chronologically anthropologists astrophysicists autobiographies bioluminescence circumnavigated inconsiderately individualistic interchangeably microbiologists mischievousness photojournalist procrastination reconstructions representations superconducting thoughtlessness transformations understatements whippersnappers kindheartedness photosynthesize countermeasures comprehensively simplifications unimaginatively conscientiously inconsequential microbiological unquestioningly inappropriately dissatisfaction disappointingly unconsciousness
+responsibilities environmentalist transformational misunderstanding counterclockwise incomprehensible intercontinental characterization extraterrestrial uncharacteristic compartmentalize electromagnetism photographically multiculturalism irresponsibility transcontinental enthusiastically conservationists disproportionate overenthusiastic unpredictability cinematographers lightheartedness absentmindedness incontrovertible acknowledgements biotechnological autobiographical circumnavigation constitutionally multidimensional photojournalists representational underrepresented wholeheartedness overcompensation uncompromisingly unconventionally unsatisfactorily incomprehensibly otherworldliness counterintuitive unconstitutional hypersensitivity incontrovertibly
+conversationalist industrialization compartmentalized comprehensibility counterproductive extraterrestrials indistinguishable interdisciplinary misunderstandings photosynthesizing thermodynamically straightforwardly telecommunication inconsiderateness environmentalists superconductivity unselfconsciously characterizations compartmentalizes conscientiousness constitutionality institutionalized uncontrollability misinterpretation neurotransmitters unsympathetically
+`;
+
+/* ---------------- canvas ---------------- */
+const W=640,H=360;
+const cvs=document.getElementById('c'),dctx=cvs.getContext('2d');
+const scr=document.createElement('canvas');scr.width=W;scr.height=H;const ctx=scr.getContext('2d');
+let K=1;
+function resize(){const dpr=window.devicePixelRatio||1;const s=Math.min(innerWidth/W,innerHeight/H);
+  cvs.style.width=Math.floor(W*s)+'px';cvs.style.height=Math.floor(H*s)+'px';
+  cvs.width=Math.max(W,Math.floor(W*s*dpr));cvs.height=Math.max(H,Math.floor(H*s*dpr));K=cvs.width/W;}
+addEventListener('resize',resize);resize();
+
+/* ---------------- helpers ---------------- */
+const clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
+let rnd=Math.random;const rr=(a,b)=>a+rnd()*(b-a), pick=a=>a[Math.floor(rnd()*a.length)];
+function hash(x,y){let h=(x*374761393+y*668265263)|0;h=Math.imul(h^h>>>13,1274126177);return((h^h>>>16)>>>0)/4294967296;}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+function mk(w,h,fn){const c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');fn(g,c);return c;}
+
+/* ---------------- words ---------------- */
+const BY_LEN={};
+for(const w of WORDLIST.split(/\s+/)){if(!w)continue;(BY_LEN[w.length]=BY_LEN[w.length]||[]).push(w.toLowerCase());}
+/* length band -> upgrade. Order follows Joshua's ranking. */
+const BANDS=[
+  {id:'dmg',   lens:[5,6],   name:'Damage',      short:'DMG',  col:'#ff7a45', weight:36},
+  {id:'aoe',   lens:[7,8],   name:'Area of Effect',short:'AOE', col:'#c07bff', weight:36},
+  {id:'weapon',lens:[9,10],  name:'Weapon Type', short:'WPN',  col:'#ffd23f', weight:12},
+  {id:'reload',lens:[11,12], name:'Reload Speed',short:'RLD',  col:'#6be36b', weight:12},
+  {id:'rof',   lens:[13,14], name:'Rate of Fire',short:'ROF',  col:'#4fd8ff', weight:4},
+  {id:'turret',lens:[15,16], name:'Turrets',     short:'TUR',  col:'#ff6fb5', weight:0},
+];
+const BAND_BY_ID={};BANDS.forEach((b,i)=>{b.i=i;BAND_BY_ID[b.id]=b;});
+/* difficulty: shifts every band's word length and sets starting upgrade levels */
+const DIFFS=[
+  {id:'easy',  name:'EASY',  shift:-1, startLv:2, col:'#6be36b', desc:'Words 1 letter shorter. All upgrades start at Lv 2 (2 turrets).'},
+  {id:'normal',name:'NORMAL',shift:0,  startLv:0, col:'#ffd23f', desc:'The standard game.'},
+  {id:'hard',  name:'HARD',  shift:1,  startLv:0, col:'#ff6a5a', desc:'Words 1 letter longer (up to 17), a word every 2 s. Aim: 60 WPM.', wordEvery:2, hpGrow:1.031},
+  {id:'extreme',name:'EXTREME',shift:1,startLv:0, col:'#ff3fd0', desc:'A word EVERY SECOND, 2.5x faster, double burglars. Aim: 100 WPM.', extreme:true, hpGrow:1.034},
+];
+const SECRET='ARISSA';let extremeOn=false,codeBuf='';
+const maxDiff=()=>extremeOn?3:2;
+const wordEvery=()=>DIFF().extreme?1:(DIFF().wordEvery||TUNE.wordEvery), wordFall=()=>DIFF().extreme?TUNE.wordFall/2.5:TUNE.wordFall;
+let diffI=clamp(+(store('typoturret.diff')??1)||0,0,2);if(store('typoturret.diff')==null)diffI=1;
+const DIFF=()=>DIFFS[diffI];
+function setDiff(i){diffI=clamp(i,0,maxDiff());store('typoturret.diff',String(diffI));best=+(store('typoturret.best.'+DIFF().id)||0);}
+const bandLens=b=>b.lens.map(l=>l+DIFF().shift);
+const ROF_EVERY=8, TURRET_EVERY=12, MAX_TURRETS=20;
+
+/* ---------------- tuning ---------------- */
+const TUNE={
+  wordEvery:4, wordFall:20, winTime:300,  // survive 5:00, then catch the last burglars to win            // a word every 4 s, ~20 s to fall the whole screen
+  heartEvery:30, heartFall:16, heartClicks:10,
+  startHP:10,
+  range:175,
+  baseDmg:5, dmgPer:0.3,               // damage x(1 + 0.3 per level)
+  aoePer:6, aoeMax:90, splashFrac:0.6, // splash radius +6 per level
+  fireBase:0.85, firePer:0.9, fireMin:0.07,
+  mag:6, reloadBase:2.4, reloadPer:0.86, reloadMin:0.15,
+  bRate0:1/7, bRateGrow:1/330,         // burglars per second = rate0 + t*grow
+  bHP0:20, bHPGrow:1.0145,             // hp = hp0 * grow^t
+  bSpeed:19,
+};
+const WEAPONS=[
+  {name:'Pea Popper',    mul:1.0, col:'#3d7bd9', proj:'ball'},
+  {name:'Twin Popper',   mul:1.0, col:'#2fa36b', proj:'ball', count:2},
+  {name:'Net Launcher',  mul:1.5, col:'#8a8f99', proj:'net',  slow:0.45},
+  {name:'Foam Blaster',  mul:1.9, col:'#e8eef5', proj:'foam', splash:28},
+  {name:'Bubble Bouncer',mul:2.3, col:'#3fd0e0', proj:'bubble', bounce:2},
+  {name:'Zap Coil',      mul:2.7, col:'#ffd23f', proj:'zap', chain:4},
+  {name:'Glitter Laser', mul:3.3, col:'#ff6fb5', proj:'laser'},
+  {name:'Jelly Cannon',  mul:4.1, col:'#b04fff', proj:'jelly', splash:45, slow:0.5, bounce:1},
+];
+
+/* ---------------- iso projection ----------------
+   world (wx,wy) is the ground plane, z is height in screen px.
+   The station's front corner sits at world (0,0). */
+const CX=320, CY=172, B=100, BH=56;
+function P(wx,wy,z=0){return[CX+wx-wy, CY+(wx+wy)/2-z];}
+function unP(sx,sy){const a=sx-CX,b=2*(sy-CY);return[(a+b)/2,(b-a)/2];}
+function fillPoly(g,pts,col){g.fillStyle=col;g.beginPath();g.moveTo(Math.round(pts[0][0]),Math.round(pts[0][1]));for(let i=1;i<pts.length;i++)g.lineTo(Math.round(pts[i][0]),Math.round(pts[i][1]));g.closePath();g.fill();}
+function isoEllipse(g,sx,sy,r){g.beginPath();g.ellipse(sx,sy,r*1.414,r*0.707,0,0,Math.PI*2);}
+
+/* turret slots: three rings in front of the station's front corner */
+const SLOTS=[];
+(function(){
+  const rings=[[38,4,-10,100],[70,7,-40,130],[104,9,-62,152]];
+  for(const[r,n,a0,a1]of rings){
+    const ring=[];
+    for(let i=0;i<n;i++){const a=(a0+(a1-a0)*(n===1?0.5:i/(n-1)))*Math.PI/180;ring.push({wx:r*Math.cos(a),wy:r*Math.sin(a),d:Math.abs(a*180/Math.PI-45)});}
+    ring.sort((p,q)=>p.d-q.d);SLOTS.push(...ring);
+  }
+})();
+
+/* ---------------- tiny pixel font (for the station sign) ---------------- */
+const PF={P:'111101111100100',O:'111101101101111',L:'100100100100111',I:'111010010010111',C:'111100100100111',E:'111100111100111',
+  '2':'111001111100111','6':'111100111101111',D:'110101101101110',N:'101111111111101',U:'101101101101111',T:'111010010010010',S:'111100111001111'};
+function pixText(g,str,ox,oy,dx,dy,sc,col){g.fillStyle=col;let i0=0;
+  for(const ch of str){const f=PF[ch];if(f){for(let j=0;j<5;j++)for(let i=0;i<3;i++)if(f[j*3+i]==='1'){
+    const u=(i0+i)*sc;g.fillRect(Math.round(ox+u*dx),Math.round(oy+u*dy)+j*sc,sc,sc+1);}}
+    i0+=4;}}
+
+/* ---------------- background ---------------- */
+let BG=null;
+function buildBG(){
+  BG=mk(W,H,g=>{
+    g.fillStyle='#4c8a3f';g.fillRect(0,0,W,H);
+    // ground tiles
+    const T=16;
+    for(let i=-40;i<=40;i++)for(let j=-40;j<=40;j++){
+      const wx=i*T,wy=j*T;const c=P(wx+T/2,wy+T/2);
+      if(c[0]<-40||c[0]>W+40||c[1]<-20||c[1]>H+20)continue;
+      const pts=[P(wx,wy),P(wx+T,wy),P(wx+T,wy+T),P(wx,wy+T)];
+      const h=hash(i+99,j+77);let col;
+      const plaza=wx>=-B-32&&wy>=-B-32&&wx<=128&&wy<=128&&(wx+wy)<=176;
+      const road=(wx+wy)>=300&&(wx+wy)<340;
+      if(road){col=h<0.5?'#3b3f4a':'#383c46';}
+      else if(plaza){col=((i+j)&1)?'#b9b3a6':'#aca596';if(h<0.08)col='#a39c8c';}
+      else{col=h<0.33?'#4f9142':h<0.66?'#4a8a3e':'#55984a';}
+      fillPoly(g,pts,col);
+    }
+    // road dashes
+    for(let k=-30;k<=30;k++){const wx=160+k*12,wy=160-k*12;if(k%2)continue;const a=P(wx,wy),b=P(wx+8,wy-8);
+      g.fillStyle='#e8d36a';g.fillRect(Math.round(a[0]),Math.round(a[1]),Math.round(b[0]-a[0]),1);}
+    // plaza curb outline
+    g.fillStyle='#8a8477';
+    for(let u=-B-32;u<=128;u++){let p=P(128,u);if(128+u<=176)g.fillRect(Math.round(p[0]),Math.round(p[1]),2,1);p=P(u,128);if(128+u<=176)g.fillRect(Math.round(p[0]),Math.round(p[1]),2,1);}
+    // flowers in grass
+    for(let n=0;n<260;n++){const sx=hash(n,1)*W,sy=hash(n,2)*H;const w=unP(sx,sy);
+      const plaza=w[0]>=-B-32&&w[1]>=-B-32&&w[0]<=128&&w[1]<=128&&(w[0]+w[1])<=176;if(plaza)continue;if(w[0]+w[1]>=296&&w[0]+w[1]<344)continue;
+      g.fillStyle=pick(['#ffe36b','#ff9ad1','#ffffff','#9fd4ff']);g.fillRect(Math.round(sx),Math.round(sy),1,1);
+      g.fillStyle='#3c7333';g.fillRect(Math.round(sx),Math.round(sy)+1,1,1);}
+    // trees + parked cruiser behind the station
+    const tree=(sx,sy,s)=>{g.fillStyle='rgba(0,0,0,.25)';g.beginPath();g.ellipse(sx,sy,10*s,4*s,0,0,7);g.fill();
+      g.fillStyle='#6b4a2b';g.fillRect(sx-1,sy-10*s,3,10*s);
+      for(const[c,ox,oy,r]of[['#2f6b2f',0,-16,10],['#3c8a3a',-3,-19,7],['#4fa047',2,-21,5]]){g.fillStyle=c;g.beginPath();g.arc(sx+ox*s,sy+oy*s,r*s,0,7);g.fill();}};
+    [[40,70,1.1],[90,40,1],[22,120,0.9],[150,28,0.9],[600,64,1.1],[555,34,1],[618,118,0.9],[490,22,0.8],[120,92,0.8]].forEach(t=>tree(...t));
+    drawCruiser(g,520,160);
+    drawStation(g);
+  });
+}
+function drawCruiser(g,sx,sy){
+  const o=unP(sx,sy);const box=(x0,y0,x1,y1,z0,z1,top,l,r)=>{
+    fillPoly(g,[P(o[0]+x0,o[1]+y1,z0),P(o[0]+x1,o[1]+y1,z0),P(o[0]+x1,o[1]+y1,z1),P(o[0]+x0,o[1]+y1,z1)],l);
+    fillPoly(g,[P(o[0]+x1,o[1]+y0,z0),P(o[0]+x1,o[1]+y1,z0),P(o[0]+x1,o[1]+y1,z1),P(o[0]+x1,o[1]+y0,z1)],r);
+    fillPoly(g,[P(o[0]+x0,o[1]+y0,z1),P(o[0]+x1,o[1]+y0,z1),P(o[0]+x1,o[1]+y1,z1),P(o[0]+x0,o[1]+y1,z1)],top);};
+  g.fillStyle='rgba(0,0,0,.25)';fillPoly(g,[P(o[0]-2,o[1]-2),P(o[0]+16,o[1]-2),P(o[0]+16,o[1]+40),P(o[0]-2,o[1]+40)],'rgba(0,0,0,.25)');
+  box(0,0,14,38,2,9,'#f2f2f2','#e0e0e6','#c9c9d2');
+  box(0,10,14,26,9,14,'#20262f','#3a4a66','#2c3a52');
+  box(2,15,12,20,14,16,'#ff4b4b','#d93a3a','#b02e2e');
+  box(2,4,14,9,2,9,'#22262e','#22262e','#22262e');
+  box(2,30,14,35,2,9,'#22262e','#22262e','#22262e');
+  box(0,4,14,34,2,9,'#f2f2f2','#2b3d73','#22315e');
+}
+function drawStation(g){
+  // shadow
+  fillPoly(g,[P(-B,0),P(8,0),P(8,8),P(0,14),P(-B,14)],'rgba(0,0,0,.18)');
+  fillPoly(g,[P(0,-B),P(14,-B),P(14,0),P(0,8)],'rgba(0,0,0,.18)');
+  // walls
+  const L=[P(-B,0,0),P(0,0,0),P(0,0,BH),P(-B,0,BH)], R=[P(0,-B,0),P(0,0,0),P(0,0,BH),P(0,-B,BH)];
+  fillPoly(g,L,'#c46a4a');fillPoly(g,R,'#9c4f38');
+  // bricks
+  for(let z=3;z<BH;z+=4){const row=(z/4|0);
+    for(let u=0;u<B;u++){let p=P(-B+u,0,z);g.fillStyle='#a8573b';g.fillRect(Math.round(p[0]),Math.round(p[1]),1,1);
+      p=P(0,-B+u,z);g.fillStyle='#7f3e2c';g.fillRect(Math.round(p[0]),Math.round(p[1]),1,1);}
+    for(let u=(row&1)*4;u<B;u+=8){let p=P(-B+u,0,z);g.fillStyle='#a8573b';g.fillRect(Math.round(p[0]),Math.round(p[1])-3,1,3);
+      p=P(0,-B+u,z);g.fillStyle='#7f3e2c';g.fillRect(Math.round(p[0]),Math.round(p[1])-3,1,3);}}
+  // base stone band
+  fillPoly(g,[P(-B,0,0),P(0,0,0),P(0,0,5),P(-B,0,5)],'#8f8a80');fillPoly(g,[P(0,-B,0),P(0,0,0),P(0,0,5),P(0,-B,5)],'#77736a');
+  // corner pillar
+  fillPoly(g,[P(-3,0,0),P(0,0,0),P(0,0,BH),P(-3,0,BH)],'#d9d2c4');fillPoly(g,[P(0,-3,0),P(0,0,0),P(0,0,BH),P(0,-3,BH)],'#b5ae9f');
+  // windows
+  const winL=(u,z0,w,h)=>{fillPoly(g,[P(-B+u-1,0,z0-1),P(-B+u+w+1,0,z0-1),P(-B+u+w+1,0,z0+h+1),P(-B+u-1,0,z0+h+1)],'#efe6d4');
+    fillPoly(g,[P(-B+u,0,z0),P(-B+u+w,0,z0),P(-B+u+w,0,z0+h),P(-B+u,0,z0+h)],'#5aa7d6');
+    fillPoly(g,[P(-B+u,0,z0+h*0.55),P(-B+u+w*0.45,0,z0+h),P(-B+u+w*0.2,0,z0+h),P(-B+u,0,z0+h*0.8)],'#9fd6f2');
+    fillPoly(g,[P(-B+u+w/2-0.5,0,z0),P(-B+u+w/2+0.5,0,z0),P(-B+u+w/2+0.5,0,z0+h),P(-B+u+w/2-0.5,0,z0+h)],'#efe6d4');};
+  const winR=(u,z0,w,h)=>{fillPoly(g,[P(0,-B+u-1,z0-1),P(0,-B+u+w+1,z0-1),P(0,-B+u+w+1,z0+h+1),P(0,-B+u-1,z0+h+1)],'#d2c9b6');
+    fillPoly(g,[P(0,-B+u,z0),P(0,-B+u+w,z0),P(0,-B+u+w,z0+h),P(0,-B+u,z0+h)],'#3f7fa8');
+    fillPoly(g,[P(0,-B+u,z0+h*0.6),P(0,-B+u+w*0.35,z0+h),P(0,-B+u+w*0.15,z0+h),P(0,-B+u,z0+h*0.85)],'#7fb8d8');
+    fillPoly(g,[P(0,-B+u+w/2-0.5,z0),P(0,-B+u+w/2+0.5,z0),P(0,-B+u+w/2+0.5,z0+h),P(0,-B+u+w/2-0.5,z0+h)],'#d2c9b6');};
+  for(const u of[8,22,72,86])winL(u,10,9,12);
+  for(const u of[8,22,36,52,66,80])winL(u,36,9,12);
+  for(const u of[8,22,36,50,64,78])winR(u,36,9,12);
+  for(const u of[8,22])winR(u,10,9,12);
+  // garage on right face
+  fillPoly(g,[P(0,-B+40,0),P(0,-B+84,0),P(0,-B+84,24),P(0,-B+40,24)],'#d2c9b6');
+  fillPoly(g,[P(0,-B+42,0),P(0,-B+82,0),P(0,-B+82,22),P(0,-B+42,22)],'#8d93a0');
+  for(let z=3;z<22;z+=3)fillPoly(g,[P(0,-B+42,z),P(0,-B+82,z),P(0,-B+82,z+1),P(0,-B+42,z+1)],'#737986');
+  // front door + steps (left face)
+  fillPoly(g,[P(-B+40,0,0),P(-B+60,0,0),P(-B+60,0,24),P(-B+40,0,24)],'#efe6d4');
+  fillPoly(g,[P(-B+42,0,0),P(-B+58,0,0),P(-B+58,0,22),P(-B+42,0,22)],'#2b4d7a');
+  fillPoly(g,[P(-B+43,0,2),P(-B+49.5,0,2),P(-B+49.5,0,20),P(-B+43,0,20)],'#6fb3e0');
+  fillPoly(g,[P(-B+50.5,0,2),P(-B+57,0,2),P(-B+57,0,20),P(-B+50.5,0,20)],'#6fb3e0');
+  for(let s=0;s<3;s++){const d=4+s*4;fillPoly(g,[P(-B+38-s*2,0,3-s),P(-B+62+s*2,0,3-s),P(-B+62+s*2,d,3-s),P(-B+38-s*2,d,3-s)],s&1?'#cfc8b8':'#ddd6c6');
+    fillPoly(g,[P(-B+38-s*2,d,0),P(-B+62+s*2,d,0),P(-B+62+s*2,d,3-s),P(-B+38-s*2,d,3-s)],'#a9a293');}
+  // sign above door
+  fillPoly(g,[P(-B+23,0,25),P(-B+77,0,25),P(-B+77,0,37),P(-B+23,0,37)],'#1f3f8f');
+  { const o=P(-B+27,0.5,35);pixText(g,'POLICE',o[0],o[1],1,0.5,2,'#ffffff'); }
+  // badge star on right face
+  { const c=P(0,-B+62,40);g.fillStyle='#ffd23f';g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k&1?3:7;g.lineTo(c[0]+Math.cos(a)*r*0.8,c[1]+Math.sin(a)*r+(Math.cos(a)*r*-0.4));}g.fill(); }
+  // precinct number on right face
+  fillPoly(g,[P(0,-B+50,28),P(0,-B+70,28),P(0,-B+70,33),P(0,-B+50,33)],'#e8e0cc');
+  // roof
+  const top=[P(-B,-B,BH),P(0,-B,BH),P(0,0,BH),P(-B,0,BH)];fillPoly(g,top,'#5d6470');
+  fillPoly(g,[P(-B+4,-B+4,BH),P(-4,-B+4,BH),P(-4,-4,BH),P(-B+4,-4,BH)],'#6c7480');
+  // parapet
+  fillPoly(g,[P(-B,0,BH),P(0,0,BH),P(0,0,BH+3),P(-B,0,BH+3)],'#e3dccd');fillPoly(g,[P(0,-B,BH),P(0,0,BH),P(0,0,BH+3),P(0,-B,BH+3)],'#c2bbab');
+  // AC unit + vent
+  const box=(x0,y0,x1,y1,z0,z1,t,l,r)=>{fillPoly(g,[P(x0,y1,z0),P(x1,y1,z0),P(x1,y1,z1),P(x0,y1,z1)],l);fillPoly(g,[P(x1,y0,z0),P(x1,y1,z0),P(x1,y1,z1),P(x1,y0,z1)],r);fillPoly(g,[P(x0,y0,z1),P(x1,y0,z1),P(x1,y1,z1),P(x0,y1,z1)],t);};
+  box(-70,-80,-50,-60,BH,BH+8,'#c9ccd2','#a9adb5','#8f939b');
+  box(-35,-75,-25,-65,BH,BH+5,'#9aa0a8','#7d838b','#6b7078');
+  // flagpole
+  const fp=P(-85,-15,BH);g.fillStyle='#ddd';g.fillRect(Math.round(fp[0]),Math.round(fp[1])-30,1,30);
+}
+
+/* ---------------- burglar sprites ---------------- */
+const BTYPES={
+  sneak:{hp:1,spd:1,sc:1,hat:'#23252d',shirt:['#f2f2f2','#23252d'],pants:'#3b4a6b',sack:'#c9a46a',name:'Sneak'},
+  dash:{hp:0.55,spd:1.65,sc:0.9,hat:'#3fae5a',shirt:['#f2f2f2','#3fae5a'],pants:'#2e3b55',sack:null,name:'Dasher'},
+  bruno:{hp:3.6,spd:0.62,sc:1.35,hat:'#8a2b2b',shirt:['#f2f2f2','#8a2b2b'],pants:'#4a3b2b',sack:'#b08850',name:'Big Bruno'},
+  boss:{hp:16,spd:0.5,sc:1.7,hat:'#6a2bb0',shirt:['#ffd23f','#6a2bb0'],pants:'#22262e',sack:'#e0c070',name:'The Ringleader'},
+};
+const SPR={};
+function buildSprites(){
+  for(const k in BTYPES){const t=BTYPES[k];SPR[k]=[];
+    for(let f=0;f<3;f++){SPR[k].push(mk(16,22,g=>{
+      const px=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h);};
+      // legs
+      const lA=f===0?0:f===1?-1:1;
+      px(5+lA,16,2,5,t.pants);px(9-lA,16,2,5,t.pants);px(4+lA,20,3,2,'#1b1b1b');px(9-lA,20,3,2,'#1b1b1b');
+      if(f===2){px(4,16,8,5,'rgba(0,0,0,0)');}
+      // body stripes
+      for(let y=9;y<16;y++)px(4,y,8,1,t.shirt[(y&1)]);
+      px(3,10,1,5,t.shirt[1]);px(12,10,1,5,t.shirt[1]);
+      px(2,14,2,2,'#f0c39a');px(12,14,2,2,'#f0c39a');
+      // head
+      px(5,3,6,6,'#f0c39a');px(4,4,1,4,'#f0c39a');
+      px(4,5,8,2,'#1b1b1b');px(6,5,1,1,'#ffffff');px(9,5,1,1,'#ffffff');
+      px(4,1,8,3,t.hat);px(5,0,6,1,t.hat);px(7,-1,2,1,t.hat);
+      px(7,8,2,1,'#b0705a');
+      // sack
+      if(t.sack){px(11,7,5,6,t.sack);px(12,6,3,1,t.sack);px(13,5,1,1,'#8a6a3a');px(12,9,2,2,'#e8d090');}
+    }));}
+  }
+}
+
+/* ---------------- audio ---------------- */
+let AC=null,master=null,musicGain=null,sfxGain=null,muted=store('typoturret.mute')==='1';
+function initAudio(){if(AC){if(AC.state==='suspended')AC.resume();return;}
+  try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){return;}
+  master=AC.createGain();master.gain.value=muted?0:0.8;master.connect(AC.destination);
+  musicGain=AC.createGain();musicGain.gain.value=0.32;musicGain.connect(master);
+  sfxGain=AC.createGain();sfxGain.gain.value=0.6;sfxGain.connect(master);}
+function setMute(m){muted=m;store('typoturret.mute',m?'1':'0');if(master)master.gain.value=m?0:0.8;}
+function tone(f,d,type='square',v=0.2,f2=null,when=0,dest=null){if(!AC)return;const t=AC.currentTime+when;
+  const o=AC.createOscillator(),gn=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);
+  gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(0.001,t+d);o.connect(gn);gn.connect(dest||sfxGain);o.start(t);o.stop(t+d+0.02);}
+let NOISE=null;
+function noise(d,v=0.2,freq=2000,when=0,dest=null,q=1){if(!AC)return;if(!NOISE){NOISE=AC.createBuffer(1,AC.sampleRate,AC.sampleRate);const a=NOISE.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=Math.random()*2-1;}
+  const t=AC.currentTime+when;const s=AC.createBufferSource();s.buffer=NOISE;const fl=AC.createBiquadFilter();fl.type='bandpass';fl.frequency.value=freq;fl.Q.value=q;
+  const gn=AC.createGain();gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(0.001,t+d);s.connect(fl);fl.connect(gn);gn.connect(dest||sfxGain);s.start(t);s.stop(t+d+0.02);}
+let lastShotSfx=0;
+const SFX={
+  key(){tone(1400+rnd()*200,0.03,'square',0.04);},
+  bad(){tone(140,0.12,'sawtooth',0.12,90);},
+  word(b){const base=[523,587,659,698,784,880][b];[0,4,7,12].forEach((s,i)=>tone(base*Math.pow(2,s/12),0.12,'square',0.08,null,i*0.05));},
+  big(){[0,4,7,12,16,19,24].forEach((s,i)=>tone(523*Math.pow(2,s/12),0.16,'triangle',0.14,null,i*0.06));},
+  shot(kind){const n=performance.now();if(n-lastShotSfx<45)return;lastShotSfx=n;
+    if(kind==='zap'){noise(0.08,0.12,3500,0,null,3);tone(900,0.06,'sawtooth',0.04,300);}
+    else if(kind==='laser'){tone(1800,0.09,'sine',0.06,600);}
+    else if(kind==='jelly'){tone(220,0.12,'sine',0.12,110);}
+    else {tone(620,0.05,'square',0.04,240);}},
+  hit(){noise(0.05,0.08,1200);},
+  caught(){tone(880,0.06,'square',0.06);tone(1320,0.08,'square',0.05,null,0.05);},
+  hurt(){tone(300,0.3,'sawtooth',0.18,80);noise(0.25,0.15,600);},
+  heart(){tone(700+rnd()*80,0.05,'triangle',0.12,900);},
+  heal(){[0,3,7,12,15].forEach((s,i)=>tone(660*Math.pow(2,s/12),0.18,'triangle',0.13,null,i*0.07));},
+  drop(){tone(300,0.15,'square',0.08,900);},
+  over(){[7,5,3,0,-5].forEach((s,i)=>tone(330*Math.pow(2,s/12),0.25,'triangle',0.15,null,i*0.18));},
+};
+/* sneaky cops-and-robbers groove, generated */
+const mus={on:false,next:0,step:0,timer:null,bpm:116};
+const nf=n=>440*Math.pow(2,(n-69)/12);
+const BASS=[36,null,43,null,36,39,null,41,null,42,43,null,null,34,null,35];
+const LEAD=[[72,75,77,78,79,null,77,75],[72,null,70,72,null,67,null,null],[79,78,77,75,72,null,74,75],[67,null,70,null,72,null,null,null]];
+function musicTick(){if(!AC||!mus.on)return;const spb=60/mus.bpm/4;
+  while(mus.next<AC.currentTime+0.25){const t=mus.next-AC.currentTime;const s=mus.step%16;const bar=Math.floor(mus.step/16);
+    const b=BASS[s];if(b)tone(nf(b),spb*1.6,'triangle',0.35,null,t,musicGain);
+    if(s%2===0)noise(0.03,s%4===0?0.08:0.04,8000,t,musicGain,0.8);
+    if(s===4||s===12)noise(0.09,0.12,1800,t,musicGain,0.7);
+    if(s===0)tone(70,0.12,'sine',0.35,40,t,musicGain);
+    const ph=Math.floor(bar/2)%4;if(bar%4>=2||G&&G.t>60){const l=LEAD[(bar+ph)%4][s>>1];if(l&&s%2===0)tone(nf(l),spb*1.5,'square',0.05,null,t,musicGain);}
+    mus.next+=spb;mus.step++;}}
+function startMusic(){if(!AC||mus.on)return;mus.on=true;mus.next=AC.currentTime+0.1;mus.step=0;mus.timer=setInterval(musicTick,60);}
+function stopMusic(){mus.on=false;if(mus.timer)clearInterval(mus.timer);mus.timer=null;}
+
+/* ---------------- game state ---------------- */
+let state='title',stateT=0,G=null;
+let best=+(store('typoturret.best.'+DIFF().id)||(diffI===1&&store('typoturret.best'))||0);
+function newGame(){
+  const L0=DIFF().startLv;
+  G={t:0,hp:TUNE.startHP,diff:DIFF().id,lv:{dmg:L0,aoe:L0,weapon:L0,reload:L0,rof:L0,turret:0},mastery:0,
+    turrets:[],burglars:[],shots:[],fx:[],texts:[],words:[],hearts:[],banners:[],
+    buffer:'',bufShake:0,wordT:1,heartT:TUNE.heartEvery,spawnAcc:0,firstSpawn:false,bossT:150,
+    success:0,sinceRof:0,sinceTur:0,queue:[],caught:0,typedChars:0,errors:0,heals:0,shake:0,flash:0,
+    wordsSpawned:0,used:new Set()};
+  addTurret(true);
+  for(let i=1;i<Math.max(1,L0);i++){addTurret(true);G.lv.turret++;}
+}
+function weapon(){return WEAPONS[Math.min(G.lv.weapon,WEAPONS.length-1)];}
+function stats(){const w=weapon();
+  return{dmg:TUNE.baseDmg*(1+TUNE.dmgPer*G.lv.dmg)*w.mul*(1+0.15*G.mastery),
+    aoe:Math.min(TUNE.aoeMax,G.lv.aoe*TUNE.aoePer)+(w.splash||0),
+    fire:Math.max(TUNE.fireMin,TUNE.fireBase*Math.pow(TUNE.firePer,G.lv.rof)),
+    reload:Math.max(TUNE.reloadMin,TUNE.reloadBase*Math.pow(TUNE.reloadPer,G.lv.reload)),
+    mag:TUNE.mag,w};}
+function addTurret(first){if(G.turrets.length>=MAX_TURRETS)return false;const s=SLOTS[G.turrets.length];
+  G.turrets.push({wx:s.wx,wy:s.wy,ang:Math.PI*0.25,cd:rr(0,0.3),ammo:TUNE.mag,rel:0,idle:0,drop:first?0:120,flash:0,n:G.turrets.length+1});
+  if(!first)SFX.drop();return true;}
+
+/* ---------------- words ---------------- */
+function pickBandIndex(){
+  if(G.queue.length)return G.queue.shift();
+  let tot=0;for(const b of BANDS)tot+=b.weight;let r=rnd()*tot;
+  for(const b of BANDS){r-=b.weight;if(r<0)return b.i;}return 0;}
+function spawnWord(){
+  const bi=pickBandIndex();const band=BANDS[bi];
+  // EXTREME: both common upgrades use 8-9 letter words and the game decides which one at random;
+  // the other upgrades use 10-11 / 12-13 / 14-15 / 16-17 letters.
+  let pool=[];for(const L of (DIFF().extreme&&bi<2?[8,9]:bandLens(band)))pool=pool.concat(BY_LEN[L]||[]);
+  // no repeats within a game: skip words already shown; once a pool is used up, it refills
+  let fresh=pool.filter(w=>!G.used.has(w));
+  if(!fresh.length){for(const w of pool)G.used.delete(w);fresh=pool.filter(w=>!G.words.some(o=>o.text===w));if(!fresh.length)fresh=pool;}
+  pool=fresh;
+  let text=null;
+  for(let tries=0;tries<40;tries++){const c=pick(pool);
+    if(G.words.some(w=>w.text.startsWith(c)||c.startsWith(w.text)||w.text[0]===c[0]&&tries<25))continue;text=c;break;}
+  if(!text)text=pick(pool);
+  G.used.add(text);
+  const w=text.length*7.2+14;let bx=0,bs=-1;
+  for(let k=0;k<10;k++){const x=rr(8,W-8-w);let d=1e9;for(const o of G.words)if(o.y<80)d=Math.min(d,Math.abs(o.x+o.w/2-(x+w/2)));if(d>bs){bs=d;bx=x;}}
+  const gb=DIFF().extreme&&bi<2?(rnd()<0.5?0:1):bi;
+  G.words.push({text,band:gb,x:bx,y:-14,w,age:0,pop:0});G.wordsSpawned++;
+}
+function completeWord(word){
+  G.words.splice(G.words.indexOf(word),1);
+  G.success++;G.typedChars+=word.text.length;
+  const band=BANDS[word.band];applyUpgrade(band.id);
+  // guaranteed rare words
+  G.sinceRof++;G.sinceTur++;
+  if(band.id==='rof')G.sinceRof=0;
+  if(band.id==='turret')G.sinceTur=0;
+  if(G.success%ROF_EVERY===0&&!G.queue.includes(4))G.queue.push(4);
+  if(G.success%TURRET_EVERY===0&&!G.queue.includes(5))G.queue.push(5);
+  G.fx.push({k:'wordpop',x:word.x+word.w/2,y:word.y,t:0,col:band.col,text:word.text});
+  if(band.id==='turret'||band.id==='rof')SFX.big();else SFX.word(word.band);
+}
+function applyUpgrade(id){
+  const band=BAND_BY_ID[id];let msg='';
+  if(id==='turret'){
+    if(G.turrets.length<MAX_TURRETS){G.lv.turret++;addTurret(false);msg=`TURRET +1  (${G.turrets.length}/${MAX_TURRETS})`;}
+    else{G.mastery++;msg=`ALL TURRETS MAXED: POWER +15%`;}
+  }else if(id==='weapon'){
+    if(G.lv.weapon<WEAPONS.length-1){G.lv.weapon++;msg=`NEW WEAPON: ${weapon().name.toUpperCase()}`;}
+    else{G.lv.weapon++;G.mastery++;msg=`${weapon().name.toUpperCase()} MASTERY +15%`;}
+  }else{G.lv[id]++;msg=`${band.name.toUpperCase()} UP!  LV ${G.lv[id]}`;}
+  G.banners.push({text:msg,col:band.col,t:0});if(G.banners.length>3)G.banners.shift();
+}
+function typeChar(c){
+  const nb=G.buffer+c;const m=G.words.filter(w=>w.text.startsWith(nb));
+  if(!m.length){G.errors++;G.bufShake=0.25;SFX.bad();return;}
+  G.buffer=nb;SFX.key();
+  const exact=m.filter(w=>w.text===nb).sort((a,b)=>b.y-a.y);
+  if(exact.length){completeWord(exact[0]);G.buffer='';}
+}
+
+/* ---------------- burglars ---------------- */
+function burglarHP(){const d=DIFF();return TUNE.bHP0*(d.hpMul||1)*Math.pow(d.hpGrow||TUNE.bHPGrow,G.t);}
+function spawnBurglar(type){
+  type=type||(()=>{const r=rnd();if(G.t>100&&r<Math.min(0.22,0.08+G.t/2500))return'bruno';if(G.t>45&&r<0.45)return'dash';return'sneak';})();
+  const T=BTYPES[type];
+  // spawn just off a screen edge (left, bottom or right), on the open ground
+  let sx,sy;const e=rnd();
+  if(e<0.3){sx=-14;sy=rr(170,350);}else if(e<0.7){sx=rr(20,620);sy=H+18;}else{sx=W+14;sy=rr(170,350);}
+  const [wx,wy]=unP(sx,sy);
+  // target a point on the face it is heading for
+  let tx,ty;if(wy>wx){tx=-rr(12,90);ty=2;}else{tx=2;ty=-rr(12,90);}
+  const hp=burglarHP()*T.hp;
+  G.burglars.push({type,wx,wy,tx,ty,hp,max:hp,spd:TUNE.bSpeed*T.spd*(1+Math.min(0.5,G.t/900))*rr(0.9,1.1),slow:0,walk:rnd()*3,caught:0,hitF:0,dead:false,wob:rnd()*7});
+}
+function stepBurglars(dt){
+  for(const b of G.burglars){
+    if(b.caught>0){b.caught+=dt;if(b.caught>0.9)b.dead=true;continue;}
+    b.hitF=Math.max(0,b.hitF-dt);b.slow=Math.max(0,b.slow-dt);
+    const dx=b.tx-b.wx,dy=b.ty-b.wy,d=Math.hypot(dx,dy);
+    const sp=b.spd*(b.slow>0?b.slowAmt:1);
+    if(d<3){b.dead=true;b.reached=true;G.hp--;G.shake=0.35;G.flash=0.4;SFX.hurt();
+      const p=P(b.wx,b.wy,20);G.texts.push({x:p[0],y:p[1],text:'-1 HP',col:'#ff5a5a',t:0});continue;}
+    const wob=Math.sin(G.t*2+b.wob)*0.25;
+    b.wx+=(dx/d+(-dy/d)*wob)*sp*dt;b.wy+=(dy/d+(dx/d)*wob)*sp*dt;b.walk+=dt*sp*0.35;b.face=(dx-dy)>=0?1:-1;
+  }
+  G.burglars=G.burglars.filter(b=>!b.dead);
+}
+function hurt(b,dmg){if(b.caught>0||b.dead)return;b.hp-=dmg;b.hitF=0.1;
+  if(b.hp<=0){b.caught=0.0001;G.caught++;SFX.caught();const p=P(b.wx,b.wy,26*BTYPES[b.type].sc);
+    G.texts.push({x:p[0],y:p[1],text:b.type==='boss'?'RINGLEADER CAUGHT!':'CAUGHT!',col:'#ffe36b',t:0});
+    for(let i=0;i<8;i++)G.fx.push({k:'puff',wx:b.wx,wy:b.wy,z:10,vx:rr(-30,30),vy:rr(-30,30),vz:rr(10,40),t:0,life:rr(0.4,0.8)});}}
+function splash(wx,wy,r,dmg,except,slow){if(r<=0)return;G.fx.push({k:'ring',wx,wy,r,t:0});
+  for(const b of G.burglars){if(b===except||b.caught>0)continue;if(Math.hypot(b.wx-wx,b.wy-wy)<=r){hurt(b,dmg*TUNE.splashFrac);if(slow){b.slow=1.5;b.slowAmt=1-slow;}}}}
+
+/* ---------------- turrets ---------------- */
+function nearestTarget(wx,wy,range,exclude){let best=null,bd=1e9;
+  for(const b of G.burglars){if(b.caught>0||exclude&&exclude.has(b))continue;const d=Math.hypot(b.wx-wx,b.wy-wy);if(d>range)continue;
+    const rem=Math.hypot(b.tx-b.wx,b.ty-b.wy);if(rem<bd){bd=rem;best=b;}}return best;}
+function closestTo(wx,wy,range,exclude){let best=null,bd=range;
+  for(const b of G.burglars){if(b.caught>0||exclude.has(b))continue;const d=Math.hypot(b.wx-wx,b.wy-wy);if(d<bd){bd=d;best=b;}}return best;}
+function stepTurrets(dt){const S=stats();
+  for(const t of G.turrets){
+    if(t.drop>0){t.drop=Math.max(0,t.drop-dt*260);continue;}
+    t.flash=Math.max(0,t.flash-dt);
+    if(t.rel>0){t.rel-=dt;if(t.rel<=0){t.ammo=S.mag;t.rel=0;}continue;}
+    t.cd-=dt;
+    const tg=nearestTarget(t.wx,t.wy,TUNE.range);
+    if(!tg){t.idle+=dt;if(t.idle>1.2&&t.ammo<S.mag)t.rel=S.reload;continue;}
+    t.idle=0;
+    const want=Math.atan2(tg.wy-t.wy,tg.wx-t.wx);let da=Math.atan2(Math.sin(want-t.ang),Math.cos(want-t.ang));t.ang+=clamp(da,-dt*12,dt*12);
+    if(t.cd<=0&&Math.abs(da)<0.5){t.cd=S.fire;fire(t,tg,S);t.ammo--;t.flash=0.08;if(t.ammo<=0)t.rel=S.reload;}
+  }}
+function fire(t,tg,S){const w=S.w;SFX.shot(w.proj);
+  const mx=t.wx+Math.cos(t.ang)*7,my=t.wy+Math.sin(t.ang)*7;
+  if(w.proj==='zap'){let cur=tg,hit=new Set(),pts=[[mx,my,12]],d=S.dmg;
+    for(let i=0;i<w.chain&&cur;i++){hit.add(cur);pts.push([cur.wx,cur.wy,12]);hurt(cur,d);splash(cur.wx,cur.wy,S.aoe*0.6,d,cur);d*=0.75;cur=closestTo(cur.wx,cur.wy,80,hit);}
+    G.fx.push({k:'zap',pts,t:0});return;}
+  if(w.proj==='laser'){const ang=Math.atan2(tg.wy-my,tg.wx-mx),L=TUNE.range+20;const ex=mx+Math.cos(ang)*L,ey=my+Math.sin(ang)*L;
+    for(const b of G.burglars){if(b.caught>0)continue;const px=b.wx-mx,py=b.wy-my;const u=px*Math.cos(ang)+py*Math.sin(ang);if(u<0||u>L)continue;
+      const off=Math.abs(-px*Math.sin(ang)+py*Math.cos(ang));if(off<9+S.aoe*0.25)hurt(b,S.dmg);}
+    G.fx.push({k:'laser',x0:mx,y0:my,x1:ex,y1:ey,t:0});return;}
+  const n=w.count||1;
+  for(let i=0;i<n;i++)G.shots.push({wx:mx,wy:my,z:12,tg,kind:w.proj,dmg:S.dmg,aoe:S.aoe,slow:w.slow||0,bounce:w.bounce||0,hitSet:new Set(),
+    spd:w.proj==='jelly'?170:w.proj==='net'?220:300,delay:i*0.07,life:2.5,lob:w.proj==='jelly',prog:0,sx0:mx,sy0:my});
+}
+function stepShots(dt){
+  for(const s of G.shots){
+    if(s.delay>0){s.delay-=dt;continue;}
+    s.life-=dt;if(s.life<=0){s.dead=true;continue;}
+    if(!s.tg||s.tg.caught>0||s.tg.dead){const nt=closestTo(s.wx,s.wy,90,s.hitSet);if(nt)s.tg=nt;else{s.dead=true;continue;}}
+    const dx=s.tg.wx-s.wx,dy=s.tg.wy-s.wy,d=Math.hypot(dx,dy);
+    const step=s.spd*dt;
+    if(d<=step+3){
+      hurt(s.tg,s.dmg);SFX.hit();if(s.slow){s.tg.slow=1.5;s.tg.slowAmt=1-s.slow;}
+      splash(s.tg.wx,s.tg.wy,s.aoe,s.dmg,s.tg,s.slow);
+      G.fx.push({k:'spark',wx:s.tg.wx,wy:s.tg.wy,t:0,kind:s.kind});
+      s.hitSet.add(s.tg);
+      if(s.bounce>0){s.bounce--;s.wx=s.tg.wx;s.wy=s.tg.wy;const nt=closestTo(s.wx,s.wy,90,s.hitSet);if(nt){s.tg=nt;s.dmg*=0.8;continue;}}
+      s.dead=true;continue;}
+    s.wx+=dx/d*step;s.wy+=dy/d*step;s.z=lerp(s.z,12*BTYPES[s.tg.type].sc,0.1);
+    if(s.lob){s.prog+=dt;}
+  }
+  G.shots=G.shots.filter(s=>!s.dead);
+}
+
+/* ---------------- hearts ---------------- */
+function spawnHeart(){G.hearts.push({x:rr(60,W-60),y:-30,x0:0,clicks:0,t:0,pop:0,jx:0,ph:rnd()*7});G.hearts[G.hearts.length-1].x0=G.hearts[G.hearts.length-1].x;}
+function heartPos(h){return[h.x0+Math.sin(h.t*1.3+h.ph)*40+h.jx,h.y];}
+function clickAt(mx,my){if(!G||state!=='play')return false;
+  for(let i=G.hearts.length-1;i>=0;i--){const h=G.hearts[i];const[x,y]=heartPos(h);const r=17-h.clicks*0.5;
+    if(Math.hypot(mx-x,my-(y-2))<r+3){h.clicks++;h.pop=0.15;SFX.heart();h.jx+=rr(-26,26);h.y-=8;h.jx=clamp(h.jx,-120,120);
+      if(h.clicks>=TUNE.heartClicks){G.hearts.splice(i,1);G.hp++;G.heals++;SFX.heal();
+        G.texts.push({x,y,text:'+1 HP',col:'#ff8fc8',t:0});for(let k=0;k<16;k++)G.fx.push({k:'sparkle',x,y,vx:rr(-80,80),vy:rr(-90,40),t:0});}
+      return true;}}
+  return false;}
+
+/* ---------------- update ---------------- */
+function update(dt){
+  stateT+=dt;
+  if(state!=='play')return;
+  G.t+=dt;
+  G.shake=Math.max(0,G.shake-dt);G.flash=Math.max(0,G.flash-dt);G.bufShake=Math.max(0,G.bufShake-dt);
+  // words: one every 4 s, fall ~20 s
+  const open=G.t<TUNE.winTime;
+  if(!open&&!G.capped){G.capped=true;G.banners.push({text:'5:00! CATCH THE LAST BURGLARS!',col:'#6be36b',t:0});}
+  G.wordT-=dt;if(G.wordT<=0){G.wordT+=wordEvery();if(open)spawnWord();}
+  const vy=(H+28)/wordFall();
+  for(const w of G.words){w.y+=vy*dt;w.age+=dt;}
+  G.words=G.words.filter(w=>w.y<H+14);
+  if(G.buffer&&!G.words.some(w=>w.text.startsWith(G.buffer)))G.buffer='';
+  // hearts every 30 s
+  G.heartT-=dt;if(G.heartT<=0){G.heartT+=TUNE.heartEvery;if(open&&!DIFF().extreme)spawnHeart();}
+  for(const h of G.hearts){h.t+=dt;h.y+=(H+60)/TUNE.heartFall*dt;h.pop=Math.max(0,h.pop-dt);h.jx*=Math.pow(0.6,dt);}
+  G.hearts=G.hearts.filter(h=>h.y<H+30);
+  // burglars: one at the start, then a steadily rising stream
+  if(!G.firstSpawn&&G.t>1.5){G.firstSpawn=true;for(let i=0;i<(DIFF().extreme?4:3);i++)spawnBurglar('sneak');G.spawnAcc=-3;}
+  if(G.firstSpawn&&open){G.spawnAcc+=dt*(TUNE.bRate0+G.t*TUNE.bRateGrow);while(G.spawnAcc>=1){G.spawnAcc-=1;spawnBurglar();if(DIFF().extreme)spawnBurglar();}}
+  G.bossT-=dt;if(G.bossT<=0&&open){G.bossT+=120;spawnBurglar('boss');G.banners.push({text:'THE RINGLEADER IS COMING!',col:'#b98aff',t:0});}
+  stepBurglars(dt);stepTurrets(dt);stepShots(dt);
+  for(const f of G.fx){f.t+=dt;if(f.k==='puff'){f.wx+=f.vx*dt;f.wy+=f.vy*dt;f.z+=f.vz*dt;}if(f.k==='sparkle'){f.x+=f.vx*dt;f.y+=f.vy*dt;f.vy+=160*dt;}}
+  G.fx=G.fx.filter(f=>f.t<(f.k==='puff'?f.life:f.k==='ring'?0.35:f.k==='wordpop'?0.6:f.k==='sparkle'?0.8:0.15));
+  for(const t of G.texts)t.t+=dt;G.texts=G.texts.filter(t=>t.t<1.1);
+  for(const b of G.banners)b.t+=dt;G.banners=G.banners.filter(b=>b.t<2.6);
+  const won=!open&&G.hp>0&&G.burglars.length===0&&G.firstSpawn;
+  if(G.hp<=0||won){if(G.hp<0)G.hp=0;G.won=won;state='over';stateT=0;stopMusic();won?SFX.big():SFX.over();
+    if(won){store('typoturret.win.'+DIFF().id,'1');}
+    G.final={time:Math.min(G.t,TUNE.winTime),caught:G.caught,words:G.success,wpm:G.t>5?(G.typedChars/5)/(G.t/60):0,acc:G.typedChars/(G.typedChars+G.errors||1)};
+    const ft=Math.min(G.t,TUNE.winTime);G.newBest=ft>best;if(G.newBest){best=ft;store('typoturret.best.'+DIFF().id,String(best));}}
+}
+
+/* ---------------- render ---------------- */
+function drawTurret(g,t,S){
+  const[sx,sy]=P(t.wx,t.wy,t.drop);const x=Math.round(sx),y=Math.round(sy);
+  if(t.drop>0){g.fillStyle='rgba(0,0,0,.25)';const[gx,gy]=P(t.wx,t.wy);g.beginPath();g.ellipse(gx,gy,9,4.5,0,0,7);g.fill();}
+  g.fillStyle='rgba(0,0,0,.28)';if(!t.drop){g.beginPath();g.ellipse(x,y+1,11,5.5,0,0,7);g.fill();}
+  // base
+  g.fillStyle='#5b616d';g.beginPath();g.ellipse(x,y-2,9,4.5,0,0,7);g.fill();g.fillRect(x-9,y-6,18,4);
+  g.fillStyle='#7d8492';g.beginPath();g.ellipse(x,y-6,9,4.5,0,0,7);g.fill();
+  g.fillStyle='#ffd23f';g.fillRect(x-1,y-4,2,1);
+  // barrel (aim projected to screen)
+  const ax=Math.cos(t.ang)-Math.sin(t.ang),ay=(Math.cos(t.ang)+Math.sin(t.ang))/2;const al=Math.hypot(ax,ay)||1;
+  const bx=ax/al,by=ay/al;const back=by<0;
+  const barrel=()=>{g.strokeStyle='#2a2e36';g.lineWidth=4;g.beginPath();g.moveTo(x,y-11);g.lineTo(x+bx*11,y-11+by*6);g.stroke();
+    g.strokeStyle='#9aa1ad';g.lineWidth=2;g.beginPath();g.moveTo(x,y-11);g.lineTo(x+bx*11,y-11+by*6);g.stroke();
+    if(t.flash>0){g.fillStyle='#fff6a0';g.beginPath();g.arc(x+bx*13,y-11+by*7,3,0,7);g.fill();}};
+  if(back)barrel();
+  // dome
+  g.fillStyle=S.w.col;g.beginPath();g.arc(x,y-10,6,Math.PI,0);g.lineTo(x+6,y-8);g.lineTo(x-6,y-8);g.fill();
+  g.fillStyle='rgba(255,255,255,.45)';g.fillRect(x-3,y-14,2,2);
+  g.fillStyle='rgba(0,0,0,.2)';g.fillRect(x-6,y-9,12,1);
+  if(!back)barrel();
+  // reload ring
+  if(t.rel>0){const p=1-t.rel/S.reload;g.strokeStyle='#ffd23f';g.lineWidth=1.5;g.beginPath();g.arc(x,y-21,3,-Math.PI/2,-Math.PI/2+p*Math.PI*2);g.stroke();}
+}
+function drawBurglar(g,b){
+  const T=BTYPES[b.type];const[sx,sy]=P(b.wx,b.wy);
+  const spr=SPR[b.type][b.caught>0?0:(Math.floor(b.walk*3)%2)+1];
+  const w=16*T.sc,h=22*T.sc;
+  g.fillStyle='rgba(0,0,0,.28)';g.beginPath();g.ellipse(sx,sy,6*T.sc,3*T.sc,0,0,7);g.fill();
+  g.save();g.translate(Math.round(sx),Math.round(sy));
+  let bob=b.caught>0?0:Math.abs(Math.sin(b.walk*Math.PI*1.5))*1;
+  if(b.caught>0){g.rotate(Math.sin(b.caught*25)*0.15);}
+  if(b.face<0)g.scale(-1,1);
+  g.drawImage(spr,-w/2,-h-bob,w,h);
+  if(b.hitF>0){g.globalCompositeOperation='source-atop';}
+  g.restore();
+  if(b.hitF>0){g.fillStyle='rgba(255,255,255,.55)';g.fillRect(Math.round(sx-w/2+2),Math.round(sy-h+1),w-4,h-2);}
+  if(b.slow>0&&b.caught<=0){g.strokeStyle='rgba(220,230,255,.8)';g.lineWidth=1;for(let i=-1;i<=1;i++){g.beginPath();g.moveTo(sx-6*T.sc,sy-h*0.6+i*4);g.lineTo(sx+6*T.sc,sy-h*0.4+i*4);g.stroke();}}
+  if(b.caught>0){ // dizzy stars
+    for(let k=0;k<3;k++){const a=b.caught*8+k*2.1;g.fillStyle='#ffe36b';g.fillRect(Math.round(sx+Math.cos(a)*7*T.sc)-1,Math.round(sy-h-3+Math.sin(a)*2.5)-1,3,3);}
+    return;}
+  if(b.hp<b.max){const bw=Math.max(14,16*T.sc);const p=clamp(b.hp/b.max,0,1);
+    g.fillStyle='#1b1b1b';g.fillRect(Math.round(sx-bw/2)-1,Math.round(sy-h-5)-1,bw+2,4);
+    g.fillStyle=p>0.5?'#6be36b':p>0.25?'#ffd23f':'#ff5a5a';g.fillRect(Math.round(sx-bw/2),Math.round(sy-h-5),Math.round(bw*p),2);}
+}
+function drawShot(g,s){if(s.delay>0)return;const[sx,sy]=P(s.wx,s.wy,s.z);const x=Math.round(sx),y=Math.round(sy);
+  switch(s.kind){
+    case'ball':g.fillStyle='#ffe36b';g.fillRect(x-1,y-1,3,3);g.fillStyle='#fff';g.fillRect(x-1,y-1,1,1);break;
+    case'net':g.strokeStyle='#f2f2f2';g.lineWidth=1;g.strokeRect(x-3,y-3,6,6);g.beginPath();g.moveTo(x-3,y);g.lineTo(x+3,y);g.moveTo(x,y-3);g.lineTo(x,y+3);g.stroke();break;
+    case'foam':g.fillStyle='#ffffff';g.beginPath();g.arc(x,y,3,0,7);g.fill();g.fillStyle='#bfe6ff';g.fillRect(x,y,2,2);break;
+    case'bubble':g.strokeStyle='#8ff0ff';g.lineWidth=1;g.beginPath();g.arc(x,y,3.5,0,7);g.stroke();g.fillStyle='#fff';g.fillRect(x-2,y-2,1,1);break;
+    case'jelly':g.fillStyle='#d27bff';g.beginPath();g.arc(x,y,4.5,0,7);g.fill();g.fillStyle='#f3c9ff';g.fillRect(x-2,y-3,2,2);break;
+  }}
+function drawFX(g,f){
+  if(f.k==='ring'){const[sx,sy]=P(f.wx,f.wy);const p=f.t/0.35;g.strokeStyle=`rgba(200,140,255,${1-p})`;g.lineWidth=2;isoEllipse(g,sx,sy,f.r*(0.4+0.6*p));g.stroke();}
+  else if(f.k==='puff'){const[sx,sy]=P(f.wx,f.wy,f.z);const p=f.t/f.life;g.fillStyle=`rgba(255,255,255,${0.9*(1-p)})`;g.beginPath();g.arc(sx,sy,2+p*4,0,7);g.fill();}
+  else if(f.k==='spark'){const[sx,sy]=P(f.wx,f.wy,12);g.fillStyle=f.kind==='jelly'?'#f3c9ff':'#fff6a0';const r=3+f.t*30;g.fillRect(sx-r,sy,r*2,1);g.fillRect(sx,sy-r/2,1,r);}
+  else if(f.k==='zap'){g.strokeStyle=`rgba(255,240,120,${1-f.t/0.15})`;g.lineWidth=2;g.beginPath();
+    for(let i=0;i<f.pts.length;i++){const[sx,sy]=P(f.pts[i][0],f.pts[i][1],f.pts[i][2]);if(!i){g.moveTo(sx,sy);continue;}
+      const[px,py]=P(f.pts[i-1][0],f.pts[i-1][1],f.pts[i-1][2]);for(let k=1;k<4;k++){g.lineTo(lerp(px,sx,k/4)+rr(-3,3),lerp(py,sy,k/4)+rr(-3,3));}g.lineTo(sx,sy);}g.stroke();}
+  else if(f.k==='laser'){const a=P(f.x0,f.y0,12),b=P(f.x1,f.y1,12);const al=1-f.t/0.15;
+    g.strokeStyle=`rgba(255,111,181,${al})`;g.lineWidth=4;g.beginPath();g.moveTo(a[0],a[1]);g.lineTo(b[0],b[1]);g.stroke();
+    g.strokeStyle=`rgba(255,255,255,${al})`;g.lineWidth=1.5;g.stroke();}
+}
+function drawHeartShape(g,x,y,s,col,dark){
+  g.fillStyle=dark;g.beginPath();g.moveTo(x,y+s*0.95);g.bezierCurveTo(x-s*1.3,y+s*0.1,x-s*1.0,y-s*1.0,x,y-s*0.35);g.bezierCurveTo(x+s*1.0,y-s*1.0,x+s*1.3,y+s*0.1,x,y+s*0.95);g.fill();
+  s*=0.86;g.fillStyle=col;g.beginPath();g.moveTo(x,y+s*0.9);g.bezierCurveTo(x-s*1.3,y+s*0.1,x-s*1.0,y-s*1.0,x,y-s*0.35);g.bezierCurveTo(x+s*1.0,y-s*1.0,x+s*1.3,y+s*0.1,x,y+s*0.9);g.fill();
+  g.fillStyle='rgba(255,255,255,.7)';g.fillRect(Math.round(x-s*0.6),Math.round(y-s*0.35),Math.max(2,s*0.25|0),Math.max(2,s*0.25|0));}
+function sirenLights(g){const on=Math.floor(performance.now()/250)%2;const danger=G&&G.burglars.some(b=>Math.hypot(b.tx-b.wx,b.ty-b.wy)<120);
+  const p=P(-8,-8,BH+3);const x=Math.round(p[0]),y=Math.round(p[1]);
+  g.fillStyle='#2a2e36';g.fillRect(x-8,y-2,16,3);
+  g.fillStyle=(on||!danger)?'#ff4b4b':'#7a2222';g.fillRect(x-7,y-5,6,3);g.fillStyle=(!on||!danger)?'#4b8bff':'#22337a';g.fillRect(x+1,y-5,6,3);
+  if(danger){g.fillStyle=on?'rgba(255,75,75,.25)':'rgba(75,139,255,.25)';g.beginPath();g.arc(x+(on?-4:4),y-4,12,0,7);g.fill();}
+  // flag
+  const fp=P(-85,-15,BH);const wv=Math.sin(performance.now()/300);g.fillStyle='#3b6be0';g.fillRect(Math.round(fp[0])+1,Math.round(fp[1])-30,10,6+(wv>0?1:0));g.fillStyle='#ffd23f';g.fillRect(Math.round(fp[0])+5,Math.round(fp[1])-28,2,2);
+}
+function renderScene(){
+  ctx.setTransform(1,0,0,1,0,0);
+  const sh=G&&G.shake>0?G.shake*10:0;ctx.translate(Math.round(rr(-sh,sh)),Math.round(rr(-sh,sh)));
+  ctx.drawImage(BG,0,0);
+  sirenLights(ctx);
+  if(G){const S=stats();
+    const ents=[];for(const t of G.turrets)ents.push({d:t.wx+t.wy,f:()=>drawTurret(ctx,t,S)});
+    for(const b of G.burglars)ents.push({d:b.wx+b.wy,f:()=>drawBurglar(ctx,b)});
+    ents.sort((a,b)=>a.d-b.d);for(const e of ents)e.f();
+    for(const s of G.shots)drawShot(ctx,s);
+    for(const f of G.fx)if(f.k!=='wordpop'&&f.k!=='sparkle')drawFX(ctx,f);
+  }
+  ctx.setTransform(1,0,0,1,0,0);
+  if(G&&G.flash>0){ctx.fillStyle=`rgba(255,60,60,${G.flash*0.5})`;ctx.fillRect(0,0,W,H);}
+}
+
+/* overlay text drawn at full resolution so words stay crisp */
+const FONT='"Courier New", Courier, monospace';
+function txt(s,x,y,size,col,align='left',a=1,bold=true){dctx.globalAlpha=a;dctx.font=`${bold?'bold ':''}${size}px ${FONT}`;dctx.fillStyle=col;dctx.textAlign=align;dctx.textBaseline='middle';dctx.fillText(s,x,y);dctx.globalAlpha=1;}
+function otxt(s,x,y,size,col,align='left',a=1){dctx.globalAlpha=a;dctx.font=`bold ${size}px ${FONT}`;dctx.textAlign=align;dctx.textBaseline='middle';dctx.lineWidth=3;dctx.strokeStyle='rgba(10,12,24,.9)';dctx.lineJoin='round';dctx.strokeText(s,x,y);dctx.fillStyle=col;dctx.fillText(s,x,y);dctx.globalAlpha=1;}
+function rrect(x,y,w,h,r,fill,stroke){dctx.beginPath();dctx.roundRect?dctx.roundRect(x,y,w,h,r):dctx.rect(x,y,w,h);if(fill){dctx.fillStyle=fill;dctx.fill();}if(stroke){dctx.strokeStyle=stroke;dctx.lineWidth=1;dctx.stroke();}}
+function bandIcon(id,x,y,col){const g=dctx;g.fillStyle=col;g.strokeStyle=col;g.lineWidth=1.4;
+  if(id==='dmg'){g.beginPath();g.moveTo(x-1,y-5);g.lineTo(x+3,y-5);g.lineTo(x+1,y-1);g.lineTo(x+4,y-1);g.lineTo(x-2,y+5);g.lineTo(x,y+1);g.lineTo(x-3,y+1);g.closePath();g.fill();}
+  else if(id==='aoe'){g.beginPath();g.arc(x,y,4.5,0,7);g.stroke();g.beginPath();g.arc(x,y,1.8,0,7);g.fill();}
+  else if(id==='weapon'){g.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r=k&1?2.2:5;g.lineTo(x+Math.cos(a)*r,y+Math.sin(a)*r);}g.fill();}
+  else if(id==='reload'){g.beginPath();g.arc(x,y,4,0.4,Math.PI*1.8);g.stroke();g.beginPath();g.moveTo(x+4,y-4);g.lineTo(x+4.5,y);g.lineTo(x+1,y-1);g.fill();}
+  else if(id==='rof'){for(let k=-1;k<=1;k++){g.beginPath();g.moveTo(x-4+k*3,y-4);g.lineTo(x-1+k*3,y);g.lineTo(x-4+k*3,y+4);g.stroke();}}
+  else if(id==='turret'){g.beginPath();g.arc(x,y,3.5,Math.PI,0);g.fill();g.fillRect(x-4.5,y,9,3.5);g.fillRect(x,y-2,5,1.6);}
+}
+function drawWords(){
+  for(const w of G.words){const band=BANDS[w.band];const typed=G.buffer&&w.text.startsWith(G.buffer)?G.buffer.length:0;
+    const x=w.x,y=w.y,h=15;const rare=band.id==='turret'||band.id==='rof';
+    if(rare){dctx.globalAlpha=0.35+0.25*Math.sin(G.t*8);rrect(x-3,y-3,w.w+6,h+6,6,band.col);dctx.globalAlpha=1;}
+    rrect(x,y,w.w,h,4,typed?'rgba(20,24,44,.95)':'rgba(16,18,32,.82)',band.col);
+    bandIcon(band.id,x+7,y+h/2,band.col);
+    dctx.font=`bold 12px ${FONT}`;const cw=dctx.measureText('m').width;
+    const tx=x+14;
+    for(let i=0;i<w.text.length;i++){const c=w.text[i];const done=i<typed;
+      txt(c,tx+i*cw,y+h/2+0.5,12,done?band.col:(typed&&i===typed?'#ffffff':'#e8e8f0'),'left',done?1:0.95);}
+    if(typed){dctx.fillStyle=band.col;dctx.fillRect(tx,y+h-3,cw*typed,1.5);}
+    // fade-out hint near bottom
+  }
+}
+function drawHearts(){for(const h of G.hearts){const[x,y]=heartPos(h);const s=(16-h.clicks*0.45)*(1+h.pop*1.6);
+  dctx.globalAlpha=0.3;drawHeartShape(dctx,x,y+4,s+5,'#ff9ad1','#ff9ad1');dctx.globalAlpha=1;
+  drawHeartShape(dctx,x,y,s,'#ff6fb5','#b0306f');
+  if(y>0)otxt(`${h.clicks}/${TUNE.heartClicks}`,x,y+s+8,10,'#ffd6ec','center');}}
+function drawHUD(){
+  // HP + stats (top left)
+  rrect(6,6,150,44,6,'rgba(12,14,28,.78)','rgba(255,255,255,.12)');
+  drawHeartShape(dctx,20,19,8,'#ff6fb5','#b0306f');
+  otxt(`${G.hp}`,32,19,15,G.hp<=3?'#ff7070':'#ffffff');
+  const tc=Math.min(G.t,TUNE.winTime);const mm=Math.floor(tc/60),ss=Math.floor(tc%60);
+  txt(`${mm}:${String(ss).padStart(2,'0')}`,148,19,13,G.capped?'#6be36b':'#ffe36b','right');
+  txt(`CAUGHT ${G.caught}`,14,38,10,'#c8ccd8');txt(DIFF().name,82,19,9,DIFF().col,'center');txt(`THREAT ${1+Math.floor(G.t/30)}`,148,38,10,'#ff9a7a','right');
+  // upgrades (top right)
+  const S=stats();const px=W-138,py=6;
+  rrect(px,py,132,128,6,'rgba(12,14,28,.78)','rgba(255,255,255,.12)');
+  const rows=[['dmg',`DMG  Lv${G.lv.dmg}`,`${S.dmg.toFixed(0)}`],['aoe',`AOE  Lv${G.lv.aoe}`,`${S.aoe.toFixed(0)}`],['weapon',`WPN  Lv${G.lv.weapon}`,''],
+    ['reload',`RLD  Lv${G.lv.reload}`,`${S.reload.toFixed(2)}s`],['rof',`ROF  Lv${G.lv.rof}`,`${(1/S.fire).toFixed(1)}/s`],['turret',`TUR`,`${G.turrets.length}/${MAX_TURRETS}`]];
+  rows.forEach((r,i)=>{const y=py+12+i*14;const b=BAND_BY_ID[r[0]];bandIcon(r[0],px+10,y,b.col);txt(r[1],px+20,y,10,'#e8e8f0');txt(r[2],px+126,y,10,b.col,'right');});
+  txt(S.w.name+(G.mastery?` +${G.mastery*15}%`:''),px+66,py+12+6*14,9,'#ffd23f','center');
+  const toR=ROF_EVERY-(G.success%ROF_EVERY),toT=TURRET_EVERY-(G.success%TURRET_EVERY);
+  const qR=G.queue.includes(4)||G.words.some(w=>w.band===4),qT=G.queue.includes(5)||G.words.some(w=>w.band===5);
+  txt(`ROF ${qR?'NOW!':'in '+toR}   TUR ${qT?'NOW!':'in '+toT}`,px+66,py+118,8.5,'#9aa3b8','center');
+  // typing bar (bottom centre)
+  const bw=220,bx=W/2-bw/2+(G.bufShake>0?Math.sin(G.bufShake*80)*4:0),by=H-26;
+  rrect(bx,by,bw,20,6,'rgba(12,14,28,.88)',G.bufShake>0?'#ff5a5a':'rgba(255,255,255,.25)');
+  const blink=Math.floor(performance.now()/450)%2;
+  if(G.buffer){const m=G.words.find(w=>w.text.startsWith(G.buffer));otxt(G.buffer+(blink?'_':' '),W/2,by+10.5,13,m?BANDS[m.band].col:'#fff','center');}
+  else txt(blink?'type a word_':'type a word',W/2,by+10.5,11,'#6a7088','center',1,false);
+}
+function drawBanners(){
+  G.banners.forEach((b,i)=>{const a=b.t<0.15?b.t/0.15:b.t>2.2?(2.6-b.t)/0.4:1;const y=64+i*18-(b.t<0.15?(0.15-b.t)*60:0);
+    otxt(b.text,W/2,y,13,b.col,'center',a);});
+  for(const t of G.texts){const sc=K;void sc;const[x,y]=[t.x,t.y-t.t*22];otxt(t.text,x,y,10,t.col,'center',1-t.t/1.1);}
+  for(const f of G.fx){if(f.k==='wordpop'){const p=f.t/0.6;otxt(f.text,f.x,f.y+6-p*20,12+p*6,f.col,'center',1-p);}
+    if(f.k==='sparkle'){dctx.fillStyle=`rgba(255,180,220,${1-f.t/0.8})`;dctx.fillRect(f.x-1.5,f.y-1.5,3,3);}}
+  // mute icon
+  txt(muted?'SOUND OFF':'',W-8,H-8,8,'#8088a0','right');
+}
+function panel(x,y,w,h){rrect(x,y,w,h,10,'rgba(12,14,28,.9)','rgba(255,255,255,.18)');}
+const SL={x0:250,x1:470,y:86};
+function drawTitle(){
+  dctx.fillStyle='rgba(8,10,20,.55)';dctx.fillRect(0,0,W,H);
+  otxt('TYPO TURRET',W/2,32,30,'#ffd23f','center');
+  otxt('Defend Precinct 26 from the burglar gang!',W/2,56,11,'#e8e8f0','center');
+  // difficulty slider
+  otxt('DIFFICULTY',SL.x0-18,SL.y,11,'#e8e8f0','right');
+  dctx.fillStyle='rgba(12,14,28,.9)';rrect(SL.x0-6,SL.y-4,SL.x1-SL.x0+12,8,4,'rgba(12,14,28,.9)','rgba(255,255,255,.25)');
+  const nD=maxDiff();const kx=lerp(SL.x0,SL.x1,diffI/nD);
+  dctx.fillStyle=DIFF().col;dctx.fillRect(SL.x0,SL.y-1.5,kx-SL.x0,3);
+  DIFFS.forEach((d,i)=>{if(i>nD)return;const x=lerp(SL.x0,SL.x1,i/nD);dctx.fillStyle=i<=diffI?d.col:'#4a5068';dctx.beginPath();dctx.arc(x,SL.y,3,0,7);dctx.fill();
+    txt(d.name,x,SL.y+13,9.5,i===diffI?d.col:'#7a8098','center');});
+  dctx.fillStyle='#ffffff';dctx.beginPath();dctx.arc(kx,SL.y,6.5,0,7);dctx.fill();dctx.fillStyle=DIFF().col;dctx.beginPath();dctx.arc(kx,SL.y,4.5,0,7);dctx.fill();
+  txt('< >',SL.x1+30,SL.y,9,'#7a8098','center');
+  panel(100,110,440,198);
+  txt('Type the falling words to upgrade your turrets. Longer = better!',W/2,122,10,'#c8ccd8','center',1,false);
+  txt(DIFF().desc,W/2,136,10,DIFF().col,'center',1,false);
+  const ex=DIFF().extreme;const rng=b=>{if(ex&&b.i<2)return'8-9 letters';const l=bandLens(b);return`${l[0]}-${l[1]} letters`;};
+  const rows=[['dmg','Damage','common'],['aoe','Area of effect','common'],['weapon','Weapon type','uncommon'],
+    ['reload','Reload speed','uncommon'],['rof','Rate of fire','rare, or every 8 words'],['turret','+1 Turret (max 20)','every 12 words']];
+  rows.forEach((r,i)=>{const y=154+i*15;const b=BAND_BY_ID[r[0]];bandIcon(r[0],140,y,b.col);const off=false;dctx.globalAlpha=off?0.35:1;txt(rng(b),152,y,11,b.col);txt(r[1],262,y,11,'#ffffff');txt(ex&&i<2?'random: damage OR area':r[2],518,y,9.5,'#9aa3b8','right',1,false);dctx.globalAlpha=1;});
+  drawHeartShape(dctx,140,252,7,'#ff6fb5','#b0306f');
+  txt(ex?'No healing hearts in EXTREME. Every HP counts!':'Every 30 s a pink heart drops. CLICK it 10x for +1 HP!',152,252,10.5,'#ffd6ec','left',1,false);
+  txt('A burglar reaching the station costs 1 HP. Start: 10 HP.',152,268,10.5,'#c8ccd8','left',1,false);
+  txt('Backspace: delete   Enter: clear   Esc: pause',W/2,290,10,'#9aa3b8','center',1,false);
+  const a=0.6+0.4*Math.sin(stateT*4);otxt('Press ENTER or click to start',W/2,328,15,'#ffffff','center',a);
+  const cl=store('typoturret.win.'+DIFF().id)==='1';
+  txt(best>0?`Best on ${DIFF().name}: ${fmtT(best)}${cl?'  -  CLEARED!':''}`:`Left / Right arrows (or 1 2 3${extremeOn?' 4':''}) change difficulty`,W/2,348,10,best>0?'#ffd23f':'#9aa3b8','center');
+}
+function fmtT(t){return`${Math.floor(t/60)}:${String(Math.floor(t%60)).padStart(2,'0')}`;}
+function drawPause(){dctx.fillStyle='rgba(8,10,20,.6)';dctx.fillRect(0,0,W,H);otxt('PAUSED',W/2,140,28,'#ffd23f','center');
+  txt('Esc: resume    M: sound on/off    Q: quit to title',W/2,180,11,'#e8e8f0','center');
+  txt(`Sound is ${muted?'OFF':'ON'}`,W/2,200,10,'#9aa3b8','center');}
+function drawOver(){const f=G.final;dctx.fillStyle=`rgba(8,10,20,${Math.min(0.7,stateT)})`;dctx.fillRect(0,0,W,H);
+  const d=DIFF();
+  if(G.won){otxt('PRECINCT 26 IS SAFE!',W/2,46,26,'#6be36b','center');
+    txt(`You held out for 5 minutes on ${d.name} and caught the whole gang!`,W/2,72,11,'#e8e8f0','center',1,false);}
+  else{otxt('THE BURGLARS GOT IN!',W/2,46,26,'#ff7a7a','center');
+    txt('They grabbed the donut box from the break room...',W/2,72,11,'#e8e8f0','center',1,false);}
+  panel(190,86,260,146);
+  const rows=[['Time survived',fmtT(f.time)],['Burglars caught',String(f.caught)],['Words typed',String(f.words)],['Speed',`${f.wpm.toFixed(0)} WPM`],['Accuracy',`${(f.acc*100).toFixed(0)}%`],['Turrets',`${G.turrets.length}`],['Hearts saved',String(G.heals)]];
+  rows.forEach((r,i)=>{txt(r[0],210,105+i*18,11,'#c8ccd8');txt(r[1],430,105+i*18,11,'#ffffff','right');});
+  if(G.won&&d.id==='hard'){rrect(110,240,420,40,8,'rgba(60,10,50,.92)','#ff3fd0');
+    otxt('SECRET UNLOCKED!',W/2,252,12,'#ff3fd0','center');
+    txt(`On the title screen, type ${SECRET} (capital letters) for EXTREME mode.`,W/2,269,10,'#ffd6f4','center');}
+  else if(G.won&&d.extreme){otxt('EXTREME CLEARED! You are a typing legend!',W/2,260,13,'#ff3fd0','center');}
+  else otxt(G.newBest?`NEW BEST TIME ON ${d.name}!`:`Best on ${d.name}: ${fmtT(best)}`,W/2,260,13,'#ffd23f','center');
+  if(stateT>1){const a=0.6+0.4*Math.sin(stateT*4);otxt('ENTER: play again    Q: title screen',W/2,312,14,'#ffffff','center',a);}}
+function render(){
+  renderScene();
+  dctx.setTransform(1,0,0,1,0,0);dctx.imageSmoothingEnabled=false;dctx.drawImage(scr,0,0,cvs.width,cvs.height);
+  dctx.setTransform(K,0,0,K,0,0);
+  if(G&&state!=='title'){drawHUD();drawWords();drawHearts();if(state!=='over')drawBanners();}
+  if(state==='title')drawTitle();
+  if(state==='pause')drawPause();
+  if(state==='over')drawOver();
+}
+
+/* ---------------- input ---------------- */
+function start(){initAudio();newGame();state='play';stateT=0;startMusic();cvs.focus();}
+addEventListener('keydown',e=>{
+  const k=e.key;
+  if(k==='Backspace'||k===' '||k==='Tab'||k==="'"||k==='/')e.preventDefault();
+  if(state==='title'){if(k.length===1){codeBuf=(codeBuf+k).slice(-SECRET.length);if(codeBuf===SECRET&&!extremeOn){extremeOn=true;setDiff(3);SFX.big();return;}}
+    if(k==='Enter')start();else if(k==='ArrowLeft'||k==='a')setDiff(diffI-1);else if(k==='ArrowRight'||k==='d')setDiff(diffI+1);else if(k>='1'&&k<='4')setDiff(+k-1);return;}
+  if(state==='over'){if(k==='Enter'&&stateT>1)start();else if((k==='Escape'||k==='q'||k==='Q')&&stateT>1){state='title';stateT=0;G=null;}return;}
+  if(state==='pause'){if(k==='Escape'){state='play';startMusic();}else if(k==='m'||k==='M'){setMute(!muted);}else if(k==='q'||k==='Q'){state='title';stateT=0;G=null;}return;}
+  if(state==='play'){
+    if(k==='Escape'){state='pause';stopMusic();return;}
+    if(k==='Backspace'){G.buffer=G.buffer.slice(0,-1);return;}
+    if(k==='Enter'){G.buffer='';return;}
+    if(e.ctrlKey||e.metaKey||e.altKey)return;
+    if(/^[a-zA-Z]$/.test(k))typeChar(k.toLowerCase());
+  }
+});
+function toLogical(e){const r=cvs.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*H];}
+cvs.addEventListener('mousedown',e=>{initAudio();const[x,y]=toLogical(e);
+  if(state==='title'){if(y>SL.y-14&&y<SL.y+20&&x>SL.x0-30&&x<SL.x1+40){sliding=true;slideTo(x);return;}start();return;}
+  if(state==='over'&&stateT>1){start();return;}
+  if(state==='play')clickAt(x,y);});
+let sliding=false;function slideTo(x){setDiff(Math.round(clamp((x-SL.x0)/(SL.x1-SL.x0),0,1)*maxDiff()));}
+addEventListener('mouseup',()=>{sliding=false;});
+cvs.addEventListener('mousemove',e=>{if(sliding&&state==='title'){slideTo(toLogical(e)[0]);return;}if(state!=='play'||!G)return;const[x,y]=toLogical(e);
+  cvs.style.cursor=G.hearts.some(h=>{const p=heartPos(h);return Math.hypot(x-p[0],y-p[1])<20;})?'pointer':'crosshair';});
+addEventListener('blur',()=>{if(state==='play'){state='pause';stopMusic();}});
+
+/* ---------------- loop ---------------- */
+buildSprites();buildBG();
+let last=performance.now();
+function frame(now){const dt=Math.min(0.05,(now-last)/1000);last=now;update(dt);render();requestAnimationFrame(frame);}
+requestAnimationFrame(frame);
+
+/* ---------------- test hooks ---------------- */
+window.__TT={get G(){return G},get state(){return state},set state(v){state=v;stateT=0},start,newGame,update,render,typeChar,clickAt,heartPos,stats,TUNE,BANDS,BY_LEN,SLOTS,spawnWord,spawnHeart,spawnBurglar,
+  /* fast headless sim: bot types a fraction p of words at cps chars/s */
+  sim(sec,p=0.85,cps=4,heartP=0.7,seed,seq=false){let busy=0;if(seed!=null){let a=seed>>>0;rnd=()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+    newGame();state='play';const dt=1/60;const plan=new Map();
+    for(let i=0;i<sec*60&&state==='play';i++){update(dt);
+      if(seq){if(busy>0)busy-=dt;else{const cand=G.words.filter(w=>!plan.has(w)||plan.get(w)<1e9).sort((x,y)=>y.y-x.y)[0];if(cand){if(!plan.has(cand))plan.set(cand,rnd()<p?0:1e9);if(plan.get(cand)===0){busy=0.4+cand.text.length/cps;completeWord(cand);}}}}
+      else for(const w of G.words){if(!plan.has(w))plan.set(w,rnd()<p?0.8+w.text.length/cps+rnd()*2:1e9);if(w.age>plan.get(w)&&G.words.includes(w)){completeWord(w);}}
+      for(const h of G.hearts){if(h.botT==null)h.botT=rnd()<heartP?h.t+3:1e9;if(h.t>h.botT){h.botT=h.t+0.25;const[x,y]=heartPos(h);clickAt(x,y-2);}}}
+    rnd=Math.random;return{t:G.t,hp:G.hp,caught:G.caught,words:G.success,lv:{...G.lv},turrets:G.turrets.length,heals:G.heals,burglars:G.burglars.length};},
+};
+</script>
+</body></html>
